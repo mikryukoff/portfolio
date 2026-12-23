@@ -1,5 +1,15 @@
 export interface Project {
   slug: string;
+  action: string;
+  period?: string;
+  solution?: string;
+  sample?: {
+    pdf: string;
+    description: string;
+    limits: string;
+    images: { file: string; alt: string }[];
+  };
+  metrics?: [string, string][];
   title: string;
   kind: 'commercial' | 'personal' | 'test' | 'team';
   role: string;

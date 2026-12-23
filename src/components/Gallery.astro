@@ -4,12 +4,12 @@ import type { Project } from '../content/model';
 import { gallery } from '../content/media';
 import Icon from './Icon.astro';
 
-interface Props { project: Project; preview?: boolean }
-const { project, preview = false } = Astro.props;
+interface Props { project: Project; preview?: boolean; heading?: string }
+const { project, preview = false, heading = "Интерфейс" } = Astro.props;
 const images = await gallery(project);
 ---
 {images.length > 0 && <div class:list={['gallery', {preview}]}>
-  {!preview && <h2>Интерфейс</h2>}
+  {!preview && <h2>{heading}</h2>}
   {images.slice(0, preview ? 1 : images.length).map(async ({src, alt}) => {
     const full = await getImage({src, format: 'webp', quality: 93});
     return <figure>
@@ -23,7 +23,7 @@ const images = await gallery(project);
     </figure>;
   })}
   <dialog aria-label="Увеличенное изображение">
-    <form method="dialog"><button aria-label="Закрыть изображение"><Icon name="close"/></button></form>
+    <form method="dialog"><button type="button" aria-pressed="false">Масштаб 100%</button><button aria-label="Закрыть изображение"><Icon name="close"/></button></form>
     <div class="full"></div>
   </dialog>
 </div>}
@@ -39,8 +39,18 @@ const images = await gallery(project);
         photo.alt = link.querySelector('img')?.alt ?? '';
         photo.src = link.href;
         dialog.querySelector('.full')?.replaceChildren(photo);
+        dialog.classList.remove('actual');
+        dialog.querySelector('button')?.setAttribute('aria-pressed', 'false');
         dialog.showModal();
+        dialog.querySelector('.full')?.scrollTo(0, 0);
       });
+    });
+    const zoom = dialog.querySelector('button');
+    zoom?.addEventListener('click', () => {
+      const active = dialog.classList.toggle('actual');
+      zoom.setAttribute('aria-pressed', String(active));
+      const frame = dialog.querySelector('.full');
+      if (frame) frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
     });
     dialog.addEventListener('click', event => {
       if (event.target === dialog) dialog.close();
@@ -51,19 +61,27 @@ const images = await gallery(project);
   .gallery { width: 100%; }
   .preview { margin-bottom: 1rem; }
   h2 { margin: 2.6rem 0 1rem; font-size: 1.75rem; }
-  figure + figure { margin-top: 2rem; }
+
   a { display: block; cursor: zoom-in; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
   a img { width: 100%; }
-  .preview img { aspect-ratio: 1.7; object-fit: cover; object-position: top; }
+  .gallery:not(.preview) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.4rem; align-items: start; }
+  h2 { grid-column: 1/-1; }
+  @media(max-width: 600px) { .gallery:not(.preview) { grid-template-columns: 1fr; } }
+  .full :global(img) { width: auto; margin: auto; max-width: 100%; }
+  .actual .full :global(img) { max-width: none; }
+  button[type=button] { width: auto; padding: 0 1rem; color: var(--blue); margin-right: auto; }
+  button[aria-pressed=true] { background: var(--pale); font-weight: bold; }
+  dialog { width: min(96vw, 1000px); }
+  .full { overflow: auto; max-height: calc(94dvh - 46px); }
   figcaption { margin-top: .45rem; font-size: .95rem; color: var(--text); }
   dialog { border: 0; max-width: 96vw; max-height: 96dvh; padding: 0; border-radius: 10px; }
   dialog::backdrop { background: #101c34cc; }
   form { display: flex; justify-content: flex-end; position: sticky; top: 0; background: white; }
   button { border: 0; background: white; display: grid; place-items: center; height: 46px; width: 46px; }
   button:focus-visible { outline-offset: -4px; }
-  .full :global(img) { max-height: calc(95dvh - 46px); object-fit: contain; }
+
   @media(max-width: 700px) {
     .full { overflow: auto; width: 96vw; }
-    .full :global(img) { max-width: none; max-height: none; width: 1050px; }
+
   }
 </style>

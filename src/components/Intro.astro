@@ -7,7 +7,7 @@ const photo = await asset('profile', 'portrait.jpg');
 ---
 <div class="wrap intro">
   <div class="copy">
-    <p class="available">{profile.available}</p>
+    <p class="available">{profile.available}<span>{profile.location}</span></p>
     <h1>{profile.name}</h1>
     <p class="role" lang="en">{profile.role}</p>
     <p class="lead">{profile.description}</p>
@@ -29,15 +29,17 @@ const photo = await asset('profile', 'portrait.jpg');
   </ul>
 </div>
 <style>
-  .intro { display: grid; align-items: center; grid-template-columns: 55% 45%; padding-block: clamp(3rem, 5vw, 5rem); }
+  .intro { display: grid; align-items: center; grid-template-columns: 55% 45%; padding-block: clamp(3rem, 3vw, 4rem); }
   .available { color: var(--blue); font-weight: 700; display: flex; align-items: center; gap: .7rem; font-size: .93rem; }
+  .available { flex-wrap: wrap; row-gap: .25rem; }
+  .available span { color: var(--text); font-weight: 550; }
   .available::before { content: ''; display: block; width: 9px; height: 9px; margin-left: 4px; background: currentColor; border-radius: 50%; box-shadow: 0 0 0 5px #eaf2ff; }
   h1 { margin: 1.1rem 0 .55rem -.045em; letter-spacing: -.05em; word-spacing: .04em; }
   .role { color: var(--blue); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -.035em; line-height: 1.35; }
   .lead { font-size: clamp(1.05rem, 1.38vw, 1.18rem); max-width: 555px; line-height: 1.7; margin: 1.45rem 0 2rem; }
   .actions, .git { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
   .git { min-height: 44px; font-weight: 750; gap: .42rem; margin-left: .6rem; }
-  .portrait { width: min(75%,340px); margin: auto; border-radius: 18px; }
+  .portrait { width: min(75%,310px); aspect-ratio: 4/5; object-fit: cover; object-position: center 30%; margin: auto; border-radius: 18px; }
   .drawing { width: 105%; max-width: 105%; }
   .band { background: var(--pale); border-block: 1px solid var(--line); }
   .stats { display: grid; grid-template-columns: .92fr 1.15fr 1fr; list-style: none; padding: 2.45rem 0; }
@@ -68,13 +70,15 @@ const photo = await asset('profile', 'portrait.jpg');
     h1 { font-size: clamp(2rem, 9.4vw, 3.4rem); }
     .role { text-wrap: pretty; }
     .drawing { display: none; }
-    .portrait { width: 160px; margin: 2rem auto 0; }
-    .lead { margin: 1.1rem 0 1.5rem; }
+    .portrait { width: 80px; margin: 0; position: absolute; top: 1rem; right: 0; }
+    .intro:has(.portrait) { position: relative; }
+    .intro:has(.portrait) .available { padding-right: 88px; min-height: 94px; align-content: center; }
+    .lead { margin: .85rem 0 1rem; }
   }
   @media(max-width: 680px) {
-    .intro { padding: 2.65rem 0 2.15rem; }
+    .intro { padding: 1.65rem 0 1.45rem; }
     .stats { display: flex; flex-direction: column; padding: .5rem 0; }
-    li, li + li { flex-direction: row; align-items: center; gap: 1rem; padding: 1.1rem 0; border-left: 0; }
+    li, li + li { flex-direction: row; align-items: center; gap: 1rem; padding: .8rem 0; border-left: 0; }
     li + li { border-top: 1px solid var(--line); }
     li span { width: 48px; height: 48px; }
     li p, li:first-child p { margin-top: .2rem; font-size: .91rem; max-width: none; }

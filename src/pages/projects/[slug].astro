@@ -13,26 +13,44 @@ export function getStaticPaths() {
 interface Props { project: Project }
 const { project } = Astro.props;
 ---
-<Page title={project.title + ' — ' + profile.name} description={project.intro}>
+<Page title={project.title + ' — ' + profile.name} description={project.intro + ' ' + project.highlight}>
   <article>
     <div class="top">
       <div class="column">
         <a class="link" href="/#projects"><Icon name="left" size={18}/>Все проекты</a>
         <p class="category">{categories[project.kind]}</p>
         <h1>{project.title}</h1>
+        {project.period && <p class="period">{project.period} · {project.role}</p>}
         <p class="summary">{project.intro}</p>
         <strong>{project.highlight}</strong>
       </div>
     </div>
     <div class="column detail">
+      {!project.sample && <Gallery project={project} />}
       <h2>Задача</h2>
       <p>{project.problem}</p>
-      <h2>Мой вклад</h2>
-      <b>{project.role}</b>
-      <p>{project.contribution}</p>
+      {project.solution && <><h2>Решение</h2><p>{project.solution}</p></>}
       <h2>Результат</h2>
+      {project.metrics && <dl>{project.metrics.map(([value, label]) =>
+        <div><dt>{value}</dt><dd>{label}</dd></div>)}</dl>}
       <p>{project.result}</p>
-      <Gallery project={project} />
+      {project.sample && <>
+        <section id="interface"><Gallery project={project} heading="Как работает система" /></section>
+        <section id="sample">
+          <h2>Результат работы системы</h2>
+          <p>{project.sample.description}</p>
+          <p>{project.sample.limits}</p>
+          <div class="downloads">
+            <a class="btn primary" href={project.sample.pdf}>Посмотреть пример паспорта (PDF)</a>
+            <a class="btn" href={project.sample.pdf} download><Icon name="download" />Скачать пример паспорта</a>
+          </div>
+          <p>Обезличенный пример документа, сформированного системой DocPipeAI</p>
+          <Gallery project={{...project, images: project.sample.images}} heading="Страницы паспорта" />
+        </section>
+      </>}
+      <h2>Мой вклад</h2>
+      {!project.period && <b>{project.role}</b>}
+      <p>{project.contribution}</p>
       <h2>Архитектура и реализация</h2>
       <p>{project.architecture}</p>
       <h2>Тестирование</h2>
@@ -51,6 +69,14 @@ const { project } = Astro.props;
   </article>
 </Page>
 <style>
+  .period { margin-top: .8rem; font-weight: 700; }
+  #sample { margin: 3rem 0; padding: clamp(1rem,3vw,2rem); background: var(--pale); border-radius: 16px; }
+  #sample h2 { margin-top: 0; }
+  #sample p + p { margin-top: 1rem; }
+  .downloads { display: flex; gap: .8rem; flex-wrap: wrap; margin-block: 1.5rem; text-align: center; }
+  .downloads a { max-width: 100%; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(280px,100%),1fr)); gap: 1rem; padding: 1.25rem; border-radius: 14px; background: var(--pale); margin: 1rem 0; }
+  dt { font-size: 1.55rem; color: var(--blue); font-weight: 800; }
   .column { width: min(780px, 88%); margin: auto; }
   .top { background: var(--pale); padding-block: 2.5rem 3.5rem; }
   .category { margin: 2rem 0 .55rem; font-weight: 700; }

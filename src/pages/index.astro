@@ -3,31 +3,38 @@ import Page from '../layouts/Page.astro';
 import { profile, nav, experience, skills } from '../content/ru';
 import Intro from '../components/Intro.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { projects } from '../content/projects.ru';
+import { projects, groups } from '../content/projects.ru';
 import Icon from '../components/Icon.astro';
 ---
 <Page title={profile.name + ' — ' + profile.role}>
   <Intro />
-  <section id="about" class="wrap split">
-    <h2>{nav.about}</h2>
-    <div>{profile.about.map(text => <p>{text}</p>)}</div>
-  </section>
   <section id="experience" class="wrap split">
-    <h2>Опыт работы</h2>
+    <h2>Коммерческий опыт</h2>
     <ol>
       {experience.map(job => <li>
         <p class="date">{job.date}</p>
         <h3>{job.company}</h3>
         <b>{job.role}</b>
-        <p>{job.text}</p>
-        <a class="link" href={'/projects/' + job.slug + '/'}>{job.project}<Icon name="right" size={18}/></a>
+        {job.projects.map(item => <div>
+          <a class="link" href={'/projects/' + item.slug + '/'}>{item.name}<Icon name="right" size={18}/></a>
+          <p>{item.text}</p>
+        </div>)}
       </li>)}
     </ol>
+  </section>
+  <section id="about" class="wrap split">
+    <h2>{nav.about}</h2>
+    <div>{profile.about.map(text => <p>{text}</p>)}</div>
   </section>
   <section id="projects" class="projects">
     <div class="wrap">
       <h2>Избранные проекты</h2>
-      <div class="grid">{projects.map(project => <ProjectCard project={project} />)}</div>
+      {Object.entries(groups).map(([kind, label]) => <section class="group">
+        <h3>{label}</h3>
+        <div class:list={['grid', kind]}>
+          {projects.filter(p => p.kind === kind).map(project => <ProjectCard project={project} />)}
+        </div>
+      </section>)}
     </div>
   </section>
   <section id="skills" class="wrap split">
@@ -71,10 +78,14 @@ import Icon from '../components/Icon.astro';
   dt { font-size: 1.16rem; font-weight: 800; }
   dl div + div { margin-top: 1.25rem; }
   .projects, #contacts { background: var(--pale); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(315px, 100%), 1fr)); gap: 1.35rem; margin-top: 2rem; }
+  .group { margin-top: 2.5rem; }
+  .group h3 { font-size: 1.28rem; color: var(--text); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(315px, 100%), 1fr)); gap: 1.2rem; margin-top: 1rem; }
   .contacts { display: flex; gap: .5rem 1.8rem; flex-wrap: wrap; margin: 1.25rem 0; }
   .contacts a { min-height: 44px; display: inline-flex; gap: .5rem; align-items: center; font-weight: 700; }
+  .grid.commercial { grid-template-columns: repeat(2,minmax(0,1fr)); }
   @media(max-width: 800px) {
+    .grid.commercial { grid-template-columns: 1fr; }
     .split { grid-template-columns: 1fr; gap: 1.6rem; }
     .split p { font-size: 1rem; }
     li { padding-left: 1.25rem; }
