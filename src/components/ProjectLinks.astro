@@ -7,14 +7,24 @@ interface Props { project: Project; card?: boolean }
 const { project, card } = Astro.props;
 const repo = project.repo && profile.github + '/' + project.repo;
 ---
-<div class="links">
+<div class:list={['links', {stacked: card && !project.sample}]}>
   {card && <a class="link" href={import.meta.env.BASE_URL + 'projects/' + project.slug + '/'} aria-label={'Подробнее о проекте ' + project.title}>Подробнее <Icon name="right" size={17}/></a>}
-  {project.demo && <a href={project.demo}>Открыть демо <Icon name="external" size={16}/></a>}
-  {repo && <a href={repo} ><Icon name="github" size={17}/>{project.slug === 'docpipeai' ? 'GitHub — материалы проекта' : 'GitHub'}</a>}
-  {!card && repo && project.docs && <a href={repo + '/blob/main/' + project.docs}>Документация <Icon name="external" size={15}/></a>}
-  {project.video && <a href={project.video}><Icon name="play" size={16}/>Смотреть скринкаст</a>}
+  <div class="secondary">
+    {project.demo && <a href={project.demo}>Открыть демо <Icon name="external" size={16}/></a>}
+    {repo && <a href={repo}><Icon name="github" size={17}/>{project.slug === 'docpipeai' ? 'GitHub — материалы проекта' : 'GitHub'}</a>}
+    {!card && repo && project.docs && <a href={repo + '/blob/main/' + project.docs}>Документация <Icon name="external" size={15}/></a>}
+    {project.video && <a href={project.video}><Icon name="play" size={16}/>Смотреть скринкаст</a>}
+  </div>
 </div>
 <style>
   .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .95rem; font-weight: 700; font-size: .92rem; }
+  .secondary { display:contents; }
+  .stacked { flex-direction:column; align-items:start; }
+  .stacked .secondary { display:flex; flex-wrap:wrap; gap:inherit; }
+  @supports (grid-template-rows: subgrid) {
+    @media (width > 760px) {
+      .stacked { display:grid; grid-row:span 2; grid-template-rows:subgrid; justify-items:start; }
+    }
+  }
   a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
 </style>

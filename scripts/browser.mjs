@@ -14,6 +14,28 @@ page.on('console', msg => {
   if (msg.type() === 'error') errors.add(msg.text());
 });
 
+async function checkCardRows(width) {
+  const cards = await page.locator('#projects .card:not(.featured)').evaluateAll(items => {
+    const selectors = ['.media', '.category', 'h3', 'h3 + p', '.role', 'strong', '.tags', '.link', '.secondary a'];
+    return items.map(card => ({
+      name: card.querySelector('h3').textContent,
+      clipped: card.scrollWidth > card.clientWidth + 1 || card.scrollHeight > card.clientHeight + 1,
+      tops: Object.fromEntries(selectors.map(s => [s, card.querySelector(s).getBoundingClientRect().top])),
+    }));
+  });
+  const columns = width <= 760 ? 1 : width <= 1100 ? 2 : 3;
+  assert.equal(cards.length, 9);
+  for (const card of cards) assert(!card.clipped, width + 'px: ' + card.name);
+  for (let i = 0; i < cards.length; i += columns) {
+    const row = cards.slice(i, i + columns);
+    for (const selector of Object.keys(row[0].tops)) {
+      const tops = row.map(card => card.tops[selector]);
+      const delta = Math.max(...tops) - Math.min(...tops);
+      assert(delta <= 2, width + 'px: ' + row[0].name + ' row, ' + selector + ' offset ' + delta);
+    }
+  }
+}
+
 async function inspect() {
   const capture = { style: 'header { position:relative !important; top:auto !important; }' };
   await page.goto(url);
@@ -22,7 +44,7 @@ async function inspect() {
     links => links.map(link => link.pathname.slice('/portfolio/'.length)),
   );
   assert(paths.length === 10 && paths.length === new Set(paths).size);
-  for (const width of [1440, 1280, 1024, 820, 768, 540, 390, 360, 320]) {
+  for (const width of [1920, 1440, 1363, 1280, 1024, 820, 768, 540, 390, 360, 320]) {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 960 });
     for (const path of ['', ...paths, '404.html']) {
       const response = await page.goto(url + path);
@@ -35,6 +57,7 @@ async function inspect() {
         }));
       });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, width + ' ' + path);
+      if (!path) await checkCardRows(width);
       if ([390,1440].includes(width) && ['', 'projects/docpipeai/', 'projects/expim/', 'projects/common/'].includes(path)) {
         const name = path.split('/')[1] || 'home';
         const prefix = 'docs/audit/' + name + '-' + width;

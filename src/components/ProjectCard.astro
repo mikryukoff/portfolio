@@ -31,16 +31,33 @@ const featured = !!project.sample;
   .media { display:grid; align-items:center; }
   .screen { background:#e5eeff; padding:1rem 1.4rem; }
   article:not(.featured) .media { aspect-ratio:2/1; width:100%; overflow:hidden; }
-  article:not(.featured) .screen { padding:.65rem; }
+  /* Контейнер для cqw ограничен превью, чтобы карточка наследовала строки сетки. */
+  article:not(.featured) .screen { container-type:inline-size; padding:.65rem; }
   article:not(.featured) .media :global(.gallery) { width:auto; }
-  article:not(.featured) .media :global(img) { height:auto; max-height:var(--preview); width:auto; }
-  article:not(.featured) {container-type:inline-size;}
-  .screen { --preview:calc(50cqw - 1.5rem); }
+  article:not(.featured) .media :global(img) { height:auto; max-height:calc(50cqw - .85rem); width:auto; }
   .copy { display:flex; flex-direction:column; flex:1; padding:1.45rem 1.45rem .85rem; }
   h3 { font-size:1.55rem; margin:.35rem 0 .65rem; }
   .role { font-size:.92rem; margin:.8rem 0 .25rem; }
   strong { line-height:1.42; }
   ul { margin:auto 0 .45rem; padding-top:1rem; }
+  @supports (grid-template-rows: subgrid) {
+    @media (width > 760px) {
+      /* Обложка, шесть блоков текста и технологий, две строки действий. */
+      article:not(.featured) {
+        display:grid;
+        grid-row:span 9;
+        grid-template-rows:subgrid;
+        row-gap:0;
+      }
+      article:not(.featured) .copy {
+        display:grid;
+        grid-row:2 / -1;
+        grid-template-rows:subgrid;
+        align-items:start;
+      }
+      article:not(.featured) ul { margin-top:0; }
+    }
+  }
   .featured { display:grid; grid-template-columns:1fr 1fr; grid-column:1/-1; }
   .featured .media { order:1; padding:1.65rem; }
   .featured .copy { align-self:center; padding:2.2rem; }
