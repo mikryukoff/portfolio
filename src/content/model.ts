@@ -23,6 +23,7 @@ export interface Project {
   repo?: string;
   docs?: string;
   demo?: string;
+  bot?: string;
   video?: string;
   images?: { file: string; alt: string }[];
 }

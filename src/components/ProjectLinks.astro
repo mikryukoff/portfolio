@@ -14,7 +14,9 @@ const repo = project.repo && profile.github + '/' + project.repo;
     {repo && <a href={repo}><Icon name="github" size={17}/>{project.slug === 'docpipeai' ? 'GitHub — материалы проекта' : 'GitHub'}</a>}
     {!card && repo && project.docs && <a href={repo + '/blob/main/' + project.docs}>Документация <Icon name="external" size={15}/></a>}
     {project.video && <a href={project.video}><Icon name="play" size={16}/>Смотреть скринкаст</a>}
+    {!card && project.bot && <a href={project.bot}>Бот в Telegram <Icon name="external" size={15}/></a>}
   </div>
+  {!card && project.bot && <small>Бот записывает адреса в публичную таблицу. Используйте только вымышленный email.</small>}
 </div>
 <style>
   .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .95rem; font-weight: 700; font-size: .92rem; }

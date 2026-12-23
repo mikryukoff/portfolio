@@ -8,6 +8,7 @@ const { chromium } = requireQA('playwright-core');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const page = await browser.newPage({reducedMotion: 'reduce'});
 const url = process.env.PORTFOLIO_URL || 'http://127.0.0.1:4388/portfolio/';
+const output = process.env.AUDIT_DIR || 'docs/audit/';
 const errors = new Set();
 page.on('pageerror', error => errors.add(error.message));
 page.on('console', msg => {
@@ -15,6 +16,17 @@ page.on('console', msg => {
 });
 
 async function checkCardRows(width) {
+  const covers = await page.locator('#projects .card:not(.featured) .media').evaluateAll(items =>
+    items.map(item => {
+      const img = item.querySelector('img');
+      const frame = item.getBoundingClientRect();
+      const rect = img.getBoundingClientRect();
+      return Math.abs(frame.width - 2 * frame.height) <= 1 &&
+        Math.abs(rect.width - rect.height * img.naturalWidth / img.naturalHeight) <= 1 &&
+        rect.top >= frame.top && rect.bottom <= frame.bottom &&
+        rect.left >= frame.left && rect.right <= frame.right;
+    }));
+  assert(covers.every(Boolean), width + 'px: distorted or clipped cover');
   const cards = await page.locator('#projects .card:not(.featured)').evaluateAll(items => {
     const selectors = ['.media', '.category', 'h3', 'h3 + p', '.role', 'strong', '.tags', '.link', '.secondary a'];
     return items.map(card => ({
@@ -58,18 +70,19 @@ async function inspect() {
       });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, width + ' ' + path);
       if (!path) await checkCardRows(width);
+      if (!path && width === 390) await page.locator('#projects').screenshot({...capture, path: output + 'projects-390.png'});
       if ([390,1440].includes(width) && ['', 'projects/docpipeai/', 'projects/expim/', 'projects/common/'].includes(path)) {
         const name = path.split('/')[1] || 'home';
-        const prefix = 'docs/audit/' + name + '-' + width;
+        const prefix = output + name + '-' + width;
         if (!path) await page.screenshot({...capture, path: prefix + '.png'});
         await page.screenshot({...capture, path: prefix + '-full.png', fullPage: true});
         if (!path && width === 1440) {
-          await page.locator('article.featured').screenshot({...capture, path: 'docs/audit/docpipeai-card.png'});
+          await page.locator('article.featured').screenshot({...capture, path: output + 'docpipeai-card.png'});
           for (const id of ['about','experience','projects','education']) {
-            await page.locator('#' + id).screenshot({...capture, path: 'docs/audit/' + id + (id === 'projects' ? '-section' : '') + '.png'});
+            await page.locator('#' + id).screenshot({...capture, path: output + id + (id === 'projects' ? '-section' : '') + '.png'});
           }
           await page.evaluate(() => document.querySelector('#projects').scrollIntoView());
-          await page.screenshot({path: 'docs/audit/projects.png'});
+          await page.screenshot({path: output + 'projects.png'});
         }
       }
     }
@@ -80,12 +93,12 @@ async function inspect() {
     await page.evaluate(async () => Promise.all([...document.images].map(img => { img.loading = 'eager'; return img.decode(); })));
     for (const id of ['interface', 'sample']) {
       const section = page.locator('#' + id);
-      await section.screenshot({...capture, path: 'docs/audit/' + id + '-' + width + '.png'});
+      await section.screenshot({...capture, path: output + id + '-' + width + '.png'});
       const trigger = section.locator('[data-zoom]').nth(id === 'sample' ? 1 : 0);
       await trigger.focus();
       await key('Enter');
       await section.locator('dialog[open] img').evaluate(el => el.decode());
-      if (id === 'sample') await page.screenshot({path: 'docs/audit/zoom-' + width + '.png'});
+      if (id === 'sample') await page.screenshot({path: output + 'zoom-' + width + '.png'});
       await section.locator('button[type=button]').focus();
       await key('Enter');
       assert.equal(await section.locator('dialog.actual').count(), 1);
@@ -99,18 +112,37 @@ async function inspect() {
     await page.locator('#sample a[download]').click();
     assert.equal((await pending).suggestedFilename(), 'docpipeai-passport-demo.pdf');
   }
-  await page.setViewportSize({width: 1440,height:960});
-  let zoomed = 0;
-  for (const path of paths) {
-    await page.goto(url + path);
-    for (const link of await page.locator('[data-zoom]').all()) {
-      await link.click();
-      await page.locator('dialog[open] img').evaluate(img => img.decode());
-      await key('Escape');
-      zoomed++;
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const covers = [];
+    for (const path of ['', ...paths]) {
+      await page.goto(url + path);
+      const links = await page.locator('[data-zoom]').all();
+      if (!path) {
+        assert.equal(links.length, paths.length);
+        for (const link of links) covers.push(await link.getAttribute('href'));
+      } else {
+        assert.equal(await links[0].getAttribute('href'), covers[paths.indexOf(path)], path);
+        const count = await page.locator('#interface [data-zoom]').count();
+        assert(count >= 3 && count <= 5, path);
+      }
+      for (const link of links) {
+        await link.focus();
+        await key('Enter');
+        const dialog = page.locator('dialog[open]');
+        const photo = dialog.locator('img');
+        await photo.evaluate(img => img.decode());
+        assert.equal(await photo.getAttribute('src'), await link.evaluate(a => a.href));
+        assert(await photo.getAttribute('alt'));
+        await dialog.locator('button[type=button]').focus();
+        await key('Enter');
+        assert(await photo.evaluate(img => img.clientWidth === img.naturalWidth));
+        await key('Escape');
+        assert(await link.evaluate(a => a === document.activeElement));
+      }
+      console.log(width, path || 'home', links.length, 'images checked');
     }
   }
-  assert.equal(zoomed, 14);
   assert.deepEqual([...errors], []);
 }
 

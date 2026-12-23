@@ -34,7 +34,7 @@ const featured = !!project.sample;
   /* Контейнер для cqw ограничен превью, чтобы карточка наследовала строки сетки. */
   article:not(.featured) .screen { container-type:inline-size; padding:.65rem; }
   article:not(.featured) .media :global(.gallery) { width:auto; }
-  article:not(.featured) .media :global(img) { height:auto; max-height:calc(50cqw - .85rem); width:auto; }
+  article:not(.featured) .media :global([data-zoom] img) { height:auto; max-height:calc(50cqw - .85rem); width:auto; }
   .copy { display:flex; flex-direction:column; flex:1; padding:1.45rem 1.45rem .85rem; }
   h3 { font-size:1.55rem; margin:.35rem 0 .65rem; }
   .role { font-size:.92rem; margin:.8rem 0 .25rem; }

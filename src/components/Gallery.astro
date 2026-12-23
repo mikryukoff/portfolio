@@ -11,12 +11,12 @@ const images = await gallery(project);
 {images.length > 0 && <div class:list={['gallery', {preview}]}>
   {!preview && <h2>{heading}</h2>}
   {images.slice(0, preview ? 1 : images.length).map(async ({src, alt}) => {
-    const full = await getImage({src, format: 'webp', quality: 93});
+    const full = await getImage({src, format: 'webp', quality: 96});
     return <figure>
       <a href={full.src} data-zoom aria-label={'Увеличить изображение. ' + alt}>
         <Image src={src} alt={alt} loading="lazy" format="webp" quality={96}
-          width={Math.min(src.width, 1400)}
-          widths={[480, 800, Math.min(src.width,1400)]}
+          width={src.width}
+          widths={[480, 800, src.width]}
           sizes={preview && project.sample ? '(max-width: 760px) 85vw, 540px' : '(max-width: 760px) 88vw, 490px'} />
       </a>
       {!preview && <figcaption>{alt}</figcaption>}
@@ -76,8 +76,8 @@ const images = await gallery(project);
     figure:only-of-type { grid-column:1/-1; }
   }
   @media(max-width:760px) { .gallery:not(.preview) { grid-template-columns: 1fr; } }
-  .full :global(img) { width: auto; margin: auto; max-width: 100%; }
-  .actual .full :global(img) { max-width: none; }
+  .full :global(img) { width: auto; height:auto; margin: auto; max-width: 100%; max-height:calc(94dvh - 46px); }
+  .actual .full :global(img) { max-width: none; max-height: none; }
   button[type=button] { width: auto; padding: 0 1rem; color: var(--blue); margin-right: auto; }
   button[aria-pressed=true] { background: var(--pale); font-weight: bold; }
   dialog { width: min(96vw, 1000px); }
