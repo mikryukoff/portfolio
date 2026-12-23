@@ -18,7 +18,7 @@ const photo = await asset('profile', 'portrait.jpg');
     </div>
   </div>
   {photo ? <Image class="portrait" src={photo} width={720} format="webp" alt={profile.name} loading="eager"/> :
-    <img class="drawing" src="/layers.svg" width="560" height="460" fetchpriority="high" alt="" />}
+    <img class="drawing" src={import.meta.env.BASE_URL + 'layers.svg'} width="560" height="460" fetchpriority="high" alt="" />}
 </div>
 <div class="band">
   <ul class="wrap stats">

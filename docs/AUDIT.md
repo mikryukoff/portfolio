@@ -77,12 +77,12 @@ GitHub через подключённое приложение подтверд
 
 ## Воспроизведение
 
-Выполнить npm test и npm run preview на порту 4321. В другом терминале при установленном Chrome выполнить следующие команды. Инструменты браузерной проверки находятся отдельно от зависимостей сайта. Скрипт перезаписывает снимки в docs/audit.
+Выполнить npm test и npm run preview -- --port 4388. В другом терминале при установленном Chrome выполнить следующие команды. Инструменты браузерной проверки находятся отдельно от зависимостей сайта. Скрипт перезаписывает снимки в docs/audit.
 
 ```sh
 npm install --prefix .cache/qa playwright-core@1.56.1 lighthouse@12.8.2
 node scripts/browser.mjs
-node .cache/qa/node_modules/lighthouse/cli/index.js http://127.0.0.1:4321/ --chrome-flags="--headless=new --disable-extensions" --output=json --output-path=.cache/home.json
+node .cache/qa/node_modules/lighthouse/cli/index.js http://127.0.0.1:4388/portfolio/ --chrome-flags="--headless=new --disable-extensions" --output=json --output-path=.cache/home.json
 ```
 
 Для настольного профиля добавить --preset=desktop и сменить имя отчёта. Для страницы со снимками добавить к адресу projects/expim/.

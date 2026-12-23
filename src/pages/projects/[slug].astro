@@ -17,7 +17,7 @@ const { project } = Astro.props;
   <article>
     <div class="top">
       <div class="column">
-        <a class="link" href="/#projects"><Icon name="left" size={18}/>Все проекты</a>
+        <a class="link" href={import.meta.env.BASE_URL + '#projects'}><Icon name="left" size={18}/>Все проекты</a>
         <p class="category">{categories[project.kind]}</p>
         <h1>{project.title}</h1>
         {project.period && <p class="period">{project.period} · {project.role}</p>}
@@ -62,8 +62,8 @@ const { project } = Astro.props;
         <ProjectLinks project={project} />
       </>}
       <div class="bottom">
-        <a class="link" href="/#projects"><Icon name="left" size={18}/>Все проекты</a>
-        <a class="btn primary" href="/#contacts">Связаться со мной</a>
+        <a class="link" href={import.meta.env.BASE_URL + '#projects'}><Icon name="left" size={18}/>Все проекты</a>
+        <a class="btn primary" href={import.meta.env.BASE_URL + '#contacts'}>Связаться со мной</a>
       </div>
     </div>
   </article>

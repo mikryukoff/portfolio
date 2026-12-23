@@ -6,7 +6,7 @@ const requireQA = createRequire(new URL('../.cache/qa/package.json', import.meta
 const { chromium } = requireQA('playwright-core');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const page = await browser.newPage();
-const url = 'http://127.0.0.1:4321/';
+const url = process.env.PORTFOLIO_URL || 'http://127.0.0.1:4388/portfolio/';
 const errors = new Set();
 page.on('pageerror', error => errors.add(error.message));
 page.on('console', msg => {
@@ -15,8 +15,8 @@ page.on('console', msg => {
 
 async function inspect() {
   await page.goto(url);
-  const paths = await page.locator('article a[href^="/projects/"]').evaluateAll(
-    links => links.map(link => link.pathname.slice(1)),
+  const paths = await page.locator('article a[href^="/portfolio/projects/"]').evaluateAll(
+    links => links.map(link => link.pathname.slice('/portfolio/'.length)),
   );
   assert(paths.length && paths.length === new Set(paths).size);
   for (const width of [1440, 1280, 1024, 820, 768, 540, 390, 360, 320]) {
@@ -96,7 +96,7 @@ async function keyboard() {
   await tab('a[href="#projects"]');
   await key('Enter');
   await page.waitForURL('**/#projects');
-  await tab('a[href="/projects/docpipeai/"]');
+  await tab('a[href="/portfolio/projects/docpipeai/"]');
   await key('Enter');
   await page.waitForURL('**/projects/docpipeai/');
   await tab('a[download]');
@@ -118,7 +118,7 @@ async function keyboard() {
   await page.reload();
   await tab('summary');
   await key('Enter');
-  await tab('details a[href="/#contacts"]');
+  await tab('details a[href="/portfolio/#contacts"]');
   await key('Enter');
   await page.waitForURL('**/#contacts');
   assert.equal(await page.locator('details[open]').count(), 0);

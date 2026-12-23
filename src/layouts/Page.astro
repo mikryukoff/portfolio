@@ -8,7 +8,7 @@ const { title, description = profile.description, noindex } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const person = {
   '@context': 'https://schema.org', '@type': 'Person',
-  name: profile.name, jobTitle: profile.role, url: Astro.site,
+  name: profile.name, jobTitle: profile.role, url: new URL(import.meta.env.BASE_URL, Astro.site),
   sameAs: [profile.github, profile.telegram], email: profile.email,
 };
 ---
@@ -19,15 +19,16 @@ const person = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={import.meta.env.BASE_URL + 'favicon.svg'} type="image/svg+xml" />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL('/share.png', Astro.site)} />
+    <meta property="og:image" content={new URL(import.meta.env.BASE_URL + 'share.png', Astro.site)} />
     <meta property="og:image:alt" content={profile.name + ' — ' + profile.role} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="ru_RU" />
+    <link rel="alternate" type="text/html" title="Исходный код портфолио" href="https://github.com/mikryukoff/portfolio" />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(person).replace(/</g, '\\u003c')} />
   </head>

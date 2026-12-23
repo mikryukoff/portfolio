@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const origin = 'https://mikryukoff.github.io';
+const base = '/portfolio';
 const read = path => readFileSync('dist' + path, 'utf8');
 const files = readdirSync('dist', {recursive:true}).map(p => '/' + p.replaceAll('\\','/'));
 const pages = files.filter(p => p.endsWith('.html'));
@@ -12,13 +13,14 @@ let count = 0;
 
 function check(target, page) {
   assert(target.trim(), 'Empty link on ' + page);
-  const url = new URL(target, origin + page);
+  const url = new URL(target, origin + base + page);
   if (url.origin !== origin) {
     assert(['mailto:', 'https:'].includes(url.protocol), target);
     external.add(target);
     return;
   }
-  const file = decodeURIComponent(url.pathname) + (url.pathname.endsWith('/') ? 'index.html' : '');
+  assert(url.pathname.startsWith(base + '/'), target);
+  const file = decodeURIComponent(url.pathname.slice(base.length)) + (url.pathname.endsWith('/') ? 'index.html' : '');
   assert(files.includes(file) && statSync('dist' + file).size > 0, page + ' -> ' + target);
   if (url.hash) assert(read(file).includes('id="' + decodeURIComponent(url.hash.slice(1)) + '"'), target);
   count++;
@@ -36,9 +38,9 @@ for (const file of pages) {
   assert.equal(data['@type'], 'Person');
   if (path === '/404.html') assert(html.includes('content="noindex"'));
   else {
-    assert(html.includes('rel="canonical" href="' + origin + path + '"'), path);
-    indexed.push(origin + path);
-    if (path !== '/') assert(read('/index.html').includes('href="' + path + '"'), path);
+    assert(html.includes('rel="canonical" href="' + origin + base + path + '"'), path);
+    indexed.push(origin + base + path);
+    if (path !== '/') assert(read('/index.html').includes('href="' + base + path + '"'), path);
   }
   for (const [,target] of html.matchAll(/(?:\s(?:src|href)|property="og:image" content)="([^"]*)"/g)) check(target,path);
   for (const [,sources] of html.matchAll(/\ssrcset="(.*?)"/g)) {
@@ -53,7 +55,8 @@ for (const file of files.filter(p => p.endsWith('.css'))) {
 }
 assert(pages.length >= 3 && pages.includes('/404.html'));
 assert.deepEqual(sitemap.sort(),indexed.sort());
-assert(read('/robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'));
+assert(read('/robots.txt').includes('Sitemap: ' + origin + base + '/sitemap.xml'));
+assert(read('/docpipeai-passport-demo.pdf').startsWith('%PDF-'));
 assert(read('/resume.pdf').startsWith('%PDF-'));
 console.log(pages.length, 'HTML pages,', count, 'local references,', sitemap.length, 'indexed pages');
 console.log('External addresses for manual review:', [...external]);

@@ -1,36 +1,13 @@
-# Выпуск на GitHub Pages
+# Публикация портфолио
 
-Целевой адрес — https://mikryukoff.github.io/. Сайт рассчитан на корень домена. Проектный префикс /Portfolio/ не настроен.
+[Репозиторий](https://github.com/mikryukoff/portfolio) → [Portfolio](https://github.com/mikryukoff/portfolio/actions/workflows/pages.yml) → [Сайт](https://mikryukoff.github.io/portfolio/).
 
-## До разрешения владельца
+Astro собирает статический dist с site https://mikryukoff.github.io и base /portfolio. Для внутренних адресов используйте import.meta.env.BASE_URL. Карта сайта расположена в /portfolio/sitemap.xml. Файл /portfolio/robots.txt не заменяет robots.txt корневого домена.
 
-Можно запускать локальные проверки. Удалённый репозиторий, push, настройка Pages и изменение переменной публикации требуют подтверждения. В ходе подготовки ничего не отправлялось.
+1. Запустите npm ci и npm test. Для браузерной проверки запустите npm run preview -- --port 4388 и отдельно node scripts/browser.mjs по инструкции docs/AUDIT.md.
+2. Проверьте git status и git diff --cached. В Git и dist допустимы только публичные resume.pdf и docpipeai-passport-demo.pdf. Не включайте private/, оригиналы и временные материалы.
+3. В Settings → Pages → Build and deployment → Source выберите GitHub Actions. В Settings → Secrets and variables → Actions → Variables задайте переменную репозитория PAGES_ENABLED со значением true.
+4. Отправьте проверенный коммит в main. Workflow pages.yml запускает npm test и передаёт dist в deploy. Для повтора выберите Actions → Portfolio → Run workflow → main. В pull request выполняется только проверка.
+5. Проверьте build и deploy, откройте главную, девять кейсов и оба PDF. Для проверки через Chrome задайте PORTFOLIO_URL=https://mikryukoff.github.io/portfolio/ перед запуском scripts/browser.mjs. Скрипт обновляет снимки аудита.
 
-## После подтверждения
-
-1. Под учётной записью владельца проверьте [целевой репозиторий](https://github.com/mikryukoff/mikryukoff.github.io), включая закрытые проекты, [главный адрес](https://mikryukoff.github.io/) и возможный редирект на другой домен. Проверяйте именно корень, отдельно от /LENIVINS-AI_test/. Ответ 403 или сетевая ошибка не подтверждают отсутствие сайта. Если сайт или репозиторий существует, остановитесь до согласования способа интеграции. Не применяйте force push.
-2. Подтвердите содержание PDF и даты, ссылки и ограничения NDA по SPECIFICATION.md. Запустите `npm ci` и `npm test`. Просмотрите dist и все исходные файлы, включая скриншоты. Исходники публичного репозитория доступны даже при выключенной публикации.
-3. Если адрес свободен и разрешение получено, создайте пустой публичный репозиторий mikryukoff/mikryukoff.github.io без шаблонов. В папке без Git и только для нового пустого репозитория выполните следующие команды.
-
-```sh
-git init -b main
-git add .github .gitignore AGENTS.md README.md SPECIFICATION.md IMPLEMENTATION_PLAN.md docs public scripts src astro.config.mjs eslint.config.mjs package.json package-lock.json tsconfig.json
-git diff --cached --stat
-git status --short
-```
-
-Проверьте список файлов до коммита. В нём не должно быть .cache, node_modules, dist, оригиналов резюме и исходных данных коммерческих систем.
-
-```sh
-git commit -m "Build static portfolio and project cases"
-git remote add origin https://github.com/mikryukoff/mikryukoff.github.io.git
-git push -u origin main
-```
-
-4. В Settings → Pages → Build and deployment выберите GitHub Actions. Убедитесь, что задание build завершилось успешно. В Settings → Secrets and variables → Actions → Variables задайте переменную репозитория `PAGES_ENABLED` со значением `true` только при разрешении на выпуск.
-5. В Actions → Portfolio → Run workflow выберите main. Проверьте build и deploy. В дальнейшем успешные push в main обновляют сайт автоматически. В pull request выполняются только проверки. Конфигурация .github/workflows/pages.yml передаёт только dist и выдаёт права pages и id-token только заданию deploy.
-6. Проверьте корень сайта, /projects/docpipeai/, /projects/expim/, /resume.pdf, /robots.txt, /sitemap.xml и несуществующий путь. Повторите Lighthouse уже по HTTPS. Убедитесь, что другие проекты Pages остаются доступны.
-
-Чтобы остановить новые публикации, удалите переменную или измените её значение на false. Это не снимает уже размещённый сайт. Для отката исправьте источник через git revert согласованного коммита и повторите проверки.
-
-Схема workflow следует [документации GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+Для остановки новых выпусков удалите переменную или установите false. Это не снимает уже опубликованный сайт. Для отката используйте git revert и повторную проверку.

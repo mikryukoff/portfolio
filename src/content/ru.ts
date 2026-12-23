@@ -6,7 +6,7 @@ export const profile = {
   location: 'Екатеринбург / удалённая работа',
   available: 'Открыт к предложениям',
   interests: 'Рассматриваю позиции Python Backend Developer, AI Developer и AI Product Builder.',
-  resume: '/resume.pdf',
+  resume: import.meta.env.BASE_URL + 'resume.pdf',
   github: 'https://github.com/mikryukoff',
   telegram: 'https://t.me/mikryukoff17',
   email: 'den20011709@gmail.com',

@@ -2,7 +2,7 @@
 
 Русскоязычный статический сайт на Astro, TypeScript и CSS. Главная, девять кейсов и страница 404. Резюме, иллюстрации и шрифт размещаются вместе с сайтом. Для просмотра не нужны ключи, база данных или внешние API.
 
-[Коммерческий кейс DocPipeAI](http://localhost:4321/projects/docpipeai/) содержит пять экранов системы и [обезличенный пример паспорта](public/docpipeai-passport-demo.pdf). Оригиналы не распространяются.
+[Коммерческий кейс DocPipeAI](http://localhost:4321/portfolio/projects/docpipeai/) содержит пять экранов системы и [обезличенный пример паспорта](public/docpipeai-passport-demo.pdf). Оригиналы не распространяются.
 
 ## Локальный запуск
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Откройте [локальный сайт](http://localhost:4321/). Если порт занят, используйте адрес из вывода Astro. В PowerShell с запретом запуска npm.ps1 используйте npm.cmd.
+Откройте [локальный сайт](http://localhost:4321/portfolio/). Если порт занят, используйте адрес из вывода Astro. В PowerShell с запретом запуска npm.ps1 используйте npm.cmd.
 
 ```sh
 npm test
@@ -30,4 +30,4 @@ npm run preview
 - [Проверки и аудит](docs/AUDIT.md), [главный экран](docs/audit/home-1440.png), [мобильный экран](docs/audit/home-390.png)
 - [Подготовка GitHub Pages](docs/PUBLISH.md)
 
-Сайт не опубликован. По умолчанию workflow проверяет проект без развёртывания. До подтверждения владельца оставьте PAGES_ENABLED неустановленной. Не загружайте исходные PDF и документы заказчика.
+[Сайт](https://mikryukoff.github.io/portfolio/) · [Репозиторий](https://github.com/mikryukoff/portfolio) · [Actions](https://github.com/mikryukoff/portfolio/actions/workflows/pages.yml). Публикация из main требует PAGES_ENABLED=true. Не загружайте исходные PDF и документы заказчика.

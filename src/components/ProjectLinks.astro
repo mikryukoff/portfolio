@@ -8,7 +8,7 @@ const { project, card } = Astro.props;
 const repo = project.repo && profile.github + '/' + project.repo;
 ---
 <div class="links">
-  {card && <a class="link" href={'/projects/' + project.slug + '/'} aria-label={'Подробнее о проекте ' + project.title}>Подробнее <Icon name="right" size={17}/></a>}
+  {card && <a class="link" href={import.meta.env.BASE_URL + 'projects/' + project.slug + '/'} aria-label={'Подробнее о проекте ' + project.title}>Подробнее <Icon name="right" size={17}/></a>}
   {project.demo && <a href={project.demo}>Открыть демо</a>}
   {repo && <a href={repo} aria-label={'Исходный код проекта ' + project.title}><Icon name="github" size={17}/>Исходный код</a>}
   {!card && repo && project.docs && <a href={repo + '/blob/main/' + project.docs}>Документация <Icon name="external" size={15}/></a>}

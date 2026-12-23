@@ -4,12 +4,12 @@ import Icon from './Icon.astro';
 ---
 <header>
   <div class="wrap bar">
-    <a class="brand" href="/" aria-label={profile.name + ' — главная'}>
-      <img src="/favicon.svg" width="38" height="38" alt="" />
+    <a class="brand" href={import.meta.env.BASE_URL + ''} aria-label={profile.name + ' — главная'}>
+      <img src={import.meta.env.BASE_URL + 'favicon.svg'} width="38" height="38" alt="" />
       <span>{profile.name}</span>
     </a>
     <nav aria-label="Основная навигация">
-      {Object.entries(nav).map(([id, label]) => <a href={'/#' + id}>{label}</a>)}
+      {Object.entries(nav).map(([id, label]) => <a href={import.meta.env.BASE_URL + '#' + id}>{label}</a>)}
     </nav>
     <a class="btn resume" href={profile.resume} download aria-label="Скачать резюме в PDF">
       <Icon name="download" size={18} /><span><span>Скачать </span>резюме</span>
@@ -17,7 +17,7 @@ import Icon from './Icon.astro';
     <details>
       <summary aria-label="Меню"><Icon name="menu" size={25}/></summary>
       <nav aria-label="Разделы сайта">
-        {Object.entries(nav).map(([id, label]) => <a href={'/#' + id}>{label}</a>)}
+        {Object.entries(nav).map(([id, label]) => <a href={import.meta.env.BASE_URL + '#' + id}>{label}</a>)}
       </nav>
     </details>
   </div>

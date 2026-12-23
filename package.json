@@ -2,6 +2,8 @@
   "name": "mikryukoff-portfolio",
   "version": "1.0.0",
   "private": true,
+  "repository": "https://github.com/mikryukoff/portfolio.git",
+  "homepage": "https://mikryukoff.github.io/portfolio/",
   "type": "module",
   "engines": {
     "node": "^22.13.0 || >=24"

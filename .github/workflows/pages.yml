@@ -23,13 +23,13 @@ jobs:
       - run: npm ci
       - run: npm test
       - uses: actions/upload-pages-artifact@v4
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'mikryukoff/mikryukoff.github.io' && vars.PAGES_ENABLED == 'true'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'mikryukoff/portfolio' && vars.PAGES_ENABLED == 'true'
         with:
           path: dist
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'mikryukoff/mikryukoff.github.io' && vars.PAGES_ENABLED == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'mikryukoff/portfolio' && vars.PAGES_ENABLED == 'true'
     runs-on: ubuntu-latest
     concurrency:
       group: github-pages

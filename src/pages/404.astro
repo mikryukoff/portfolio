@@ -5,8 +5,8 @@ import Page from '../layouts/Page.astro';
   <div class="wrap">
     <p>Ошибка 404</p>
     <h1>Страница не найдена</h1>
-    <a href="/" class="btn primary">На главную</a>
-    <a href="/#projects" class="btn">Смотреть проекты</a>
+    <a href={import.meta.env.BASE_URL + ''} class="btn primary">На главную</a>
+    <a href={import.meta.env.BASE_URL + '#projects'} class="btn">Смотреть проекты</a>
   </div>
 </Page>
 <style>
