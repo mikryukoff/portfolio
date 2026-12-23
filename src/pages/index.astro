@@ -1,49 +1,56 @@
 ---
 import Page from '../layouts/Page.astro';
-import { profile, nav, experience, skills } from '../content/ru';
 import Intro from '../components/Intro.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { projects, groups } from '../content/projects.ru';
 import Icon from '../components/Icon.astro';
+import { profile, experience, skills, certificates, nav } from '../content/ru';
+import { projects } from '../content/projects.ru';
 ---
-<Page title={profile.name + ' — ' + profile.role}>
-  <Intro />
-  <section id="experience" class="wrap split">
-    <h2>Коммерческий опыт</h2>
-    <ol>
-      {experience.map(job => <li>
-        <p class="date">{job.date}</p>
+<Page title={profile.name + ' — ' + profile.role + ' · AI Engineering'}>
+  <Intro/>
+  <section id="about">
+    <div class="wrap split">
+      <h2>{nav.about}</h2>
+      <div>{profile.about.map(text => <p>{text}</p>)}</div>
+    </div>
+  </section>
+  <section id="experience" class="wrap">
+    <h2>{nav.experience}</h2>
+    <ol>{experience.map(job => <li class="split">
+      <span>{job.date}</span>
+      <div>
         <h3>{job.company}</h3>
-        <b>{job.role}</b>
-        {job.projects.map(item => <div>
-          <a class="link" href={import.meta.env.BASE_URL + 'projects/' + item.slug + '/'}>{item.name}<Icon name="right" size={18}/></a>
-          <p>{item.text}</p>
-        </div>)}
-      </li>)}
-    </ol>
+        <strong>{job.role}</strong>
+        <p>{job.text}</p>
+        {job.projects.map(slug => <a class="link" href={import.meta.env.BASE_URL + 'projects/' + slug + '/'}>
+          {projects.find(project => project.slug === slug)?.title} <Icon name="right" size={16}/>
+        </a>)}
+      </div>
+    </li>)}</ol>
   </section>
-  <section id="about" class="wrap split">
-    <h2>{nav.about}</h2>
-    <div>{profile.about.map(text => <p>{text}</p>)}</div>
-  </section>
-  <section id="projects" class="projects">
+  <section id="projects">
     <div class="wrap">
-      <h2>Избранные проекты</h2>
-      {Object.entries(groups).map(([kind, label]) => <section class="group">
-        <h3>{label}</h3>
-        <div class:list={['grid', kind]}>
-          {projects.filter(p => p.kind === kind).map(project => <ProjectCard project={project} />)}
-        </div>
-      </section>)}
+      <h2>{nav.projects}</h2>
+      <div class="grid">{projects.map(project => <ProjectCard project={project}/>)}</div>
     </div>
   </section>
   <section id="skills" class="wrap split">
     <h2>{nav.skills}</h2>
-    <dl>{Object.entries(skills).map(([group, list]) => <div><dt>{group}</dt><dd>{list}</dd></div>)}</dl>
+    <dl>{Object.entries(skills).map(([area,list]) => <div>
+      <dt>{area}</dt><dd>{list}</dd>
+    </div>)}</dl>
   </section>
-  <section class="wrap split">
-    <h2>Образование</h2>
-    <div><p>{profile.education}</p><p>{profile.english}</p></div>
+  <section id="education" class="wrap split">
+    <h2>Образование и сертификаты</h2>
+    <div>
+      <h3>{profile.education}</h3>
+      <p>{profile.degree} · {profile.dates}</p>
+      <p>{profile.english}</p>
+      <h3 class="cert">«Поколение Python» · Stepik</h3>
+      {certificates.map(([name,date,id]) => <a class="certificate" href={'https://stepik.org/cert/' + id}>
+        {name}<span>{date}</span><Icon name="external" size={17}/>
+      </a>)}
+    </div>
   </section>
   <section id="contacts">
     <div class="wrap split">
@@ -55,39 +62,57 @@ import Icon from '../components/Icon.astro';
           <a href={profile.telegram}><Icon name="telegram"/>Telegram</a>
           <a href={profile.github}><Icon name="github"/>GitHub</a>
         </div>
-        <a class="btn primary" href={profile.resume} download><Icon name="download"/>Скачать резюме</a>
+        <a class="btn" href={profile.resume} download={profile.filename}><Icon name="download"/>Скачать резюме</a>
       </div>
     </div>
   </section>
 </Page>
 <style>
-  .split, .projects { padding-block: clamp(3rem, 6vw, 5rem); }
-  .split { display: grid; grid-template-columns: 33% 1fr; gap: 1rem; }
-  .split + .split { border-top: 1px solid var(--line); }
-  .split p, dd { font-size: 1.1rem; line-height: 1.75; max-width: 70ch; color: var(--text); }
-  p + p { margin-top: .85rem; }
-  ol { list-style: none; padding-left: .5rem; }
-  li { position: relative; padding-left: 2rem; border-left: 2px solid var(--line); padding-bottom: 2.4rem; }
-  li:last-child { border-color: transparent; padding-bottom: 0; }
-  li::before { content: ''; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--blue); top: 7px; left: -7px; box-shadow: 0 0 0 4px #e7f0ff; }
-  li .date { font-size: .92rem; color: var(--blue); font-weight: 700; }
-  h3 { margin: .4rem 0; font-size: 1.5rem; }
-  li b { display: block; margin-bottom: .55rem; }
-  li p, dd { font-size: 1rem; }
-  li a { margin-top: .65rem; }
-  dt { font-size: 1.16rem; font-weight: 800; }
-  dl div + div { margin-top: 1.25rem; }
-  .projects, #contacts { background: var(--pale); }
-  .group { margin-top: 2.5rem; }
-  .group h3 { font-size: 1.28rem; color: var(--text); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(315px, 100%), 1fr)); gap: 1.2rem; margin-top: 1rem; }
-  .contacts { display: flex; gap: .5rem 1.8rem; flex-wrap: wrap; margin: 1.25rem 0; }
-  .contacts a { min-height: 44px; display: inline-flex; gap: .5rem; align-items: center; font-weight: 700; }
-  .grid.commercial { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  @media(max-width: 800px) {
-    .grid.commercial { grid-template-columns: 1fr; }
-    .split { grid-template-columns: 1fr; gap: 1.6rem; }
-    .split p { font-size: 1rem; }
-    li { padding-left: 1.25rem; }
+  section { padding-block:clamp(2.6rem,5vw,4.5rem); }
+  .split { display:grid; grid-template-columns:30% 1fr; gap:4%; }
+  #about { background:var(--pale); padding-block:clamp(2rem,3.5vw,3.3rem); }
+  #about p, #contacts p { font-size:1.14rem; line-height:1.65; }
+  #about p+p { margin-top:.7rem; }
+  ol { list-style:none; padding:0; margin-top:2.35rem; }
+  li { position:relative; }
+  li:not(:last-child) { padding-bottom:2.2rem; }
+  li::before,li::after { content:''; position:absolute; left:30%; top:.55rem; }
+  li:not(:last-child)::before { height:100%; width:1px; background:var(--line); }
+  li::after { width:10px; height:10px; border-radius:50%; background:var(--blue); margin-left:-5px; box-shadow:0 0 0 5px var(--pale); }
+  li span { color:var(--text); font-weight:650; }
+  li strong { display:block; margin:.36rem 0 .5rem; }
+  li a { margin-right:1.25rem; min-height:40px; }
+  #projects { background:#f4f7fc; }
+  .grid { margin-top:2rem; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.45rem; }
+  dl div { display:grid; grid-template-columns: minmax(190px,30%) 1fr; gap:1rem; }
+  dl div + div { border-top:1px solid var(--line); margin-top:1.05rem; padding-top:1.05rem; }
+  dt { font-weight:800; }
+  dd { color:var(--text); }
+  #education { border-top:1px solid var(--line); }
+  #education p { margin-top:.5rem; }
+  .cert { margin:2rem 0 1rem; }
+  .certificate { display:flex; align-items:center; gap:1rem; padding:.85rem 0; color:var(--blue); font-weight:700; border-top:1px solid var(--line); }
+  .certificate:hover { color:var(--ink); }
+  .certificate span { color:var(--text); font-weight:500; margin-left:auto; }
+  #contacts { color:white; background:var(--ink); }
+  #contacts p { color:#dce5ff; max-width:650px; }
+  .contacts,.contacts a { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; font-weight:700; }
+  .contacts { margin:1.25rem 0; column-gap:1.8rem; }
+  .contacts a { min-height:44px; }
+  .contacts a:hover { color:#acccff; }
+  .btn { color:var(--blue); }
+  @media(max-width:1100px) { .grid {grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media(max-width:935px) {
+    .split {grid-template-columns:1fr; gap:1.25rem;}
+    li.split {gap:.55rem; padding-left:1.5rem;}
+    li::before,li::after {left:5px;}
+    #about p,#contacts p {font-size:1.04rem;}
+  }
+  @media(max-width:760px) {
+    .grid {grid-template-columns:minmax(0,1fr);gap:1rem;}
+    dl div {grid-template-columns:1fr;gap:.25rem;}
+    .certificate { display:grid;grid-template-columns:1fr auto;gap:.2rem; }
+    .certificate span {grid-area:2 / 1;margin:0;font-size:.9rem;}
+    .certificate :global(svg) {grid-area:1 / 2 / 3;}
   }
 </style>

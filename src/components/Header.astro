@@ -11,7 +11,7 @@ import Icon from './Icon.astro';
     <nav aria-label="Основная навигация">
       {Object.entries(nav).map(([id, label]) => <a href={import.meta.env.BASE_URL + '#' + id}>{label}</a>)}
     </nav>
-    <a class="btn resume" href={profile.resume} download aria-label="Скачать резюме в PDF">
+    <a class="btn resume" href={profile.resume} download={profile.filename} aria-label="Скачать резюме в PDF">
       <Icon name="download" size={18} /><span><span>Скачать </span>резюме</span>
     </a>
     <details>
@@ -38,18 +38,43 @@ import Icon from './Icon.astro';
       if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) menu.open = false;
     });
   }
+
+  const sections = [...document.querySelectorAll('main > section[id]')];
+  const links = document.querySelectorAll<HTMLAnchorElement>('header nav a');
+  if (sections.length) {
+    let current: string | undefined;
+    function markSection() {
+      const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      // Два последних якоря могут попадать в одну позицию прокрутки.
+      const endAnchor = sections.find(section =>
+        '#' + section.id === location.hash && section.getBoundingClientRect().top >= 77);
+      const id = bottom
+        ? endAnchor?.id ?? 'contacts'
+        : sections.filter(section => section.getBoundingClientRect().top <= 110).at(-1)?.id;
+      if (id === current) return;
+      current = id;
+      for (const link of links) {
+        if (link.hash === '#' + id) link.setAttribute('aria-current','location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    window.addEventListener('scroll', markSection, {passive:true});
+    window.addEventListener('resize', markSection);
+    window.addEventListener('hashchange', markSection);
+    markSection();
+  }
 </script>
 <style>
-  header { border-bottom: 1px solid var(--line); position: relative; z-index: 2; }
+  header { border-bottom: 1px solid var(--line); position: sticky; top:0; z-index: 5; background:white; }
   .bar, .brand, nav { display: flex; align-items: center; }
-  .bar { min-height: 84px; justify-content: space-between; gap: 1rem; }
+  .bar { min-height: 76px; justify-content: space-between; gap: 1rem; }
   .brand { gap: 11px; font-size: 1.15rem; font-weight: 800; letter-spacing: -.04em; }
-  nav { gap: clamp(1.25rem, 2.4vw, 2.35rem); font-size: .96rem; font-weight: 650; }
+  nav { gap: clamp(1.25rem, 1.75vw, 2.35rem); font-size: .96rem; font-weight: 650; }
   nav a { padding-block: .65rem; }
   .resume { min-height: 44px; padding: .6rem 1rem; font-size: .92rem; color: var(--blue); border-color: #aac5fa; }
   .resume:hover { background: var(--pale); border-color: var(--blue); }
   details { display: none; }
-  @media(max-width: 1050px) {
+  @media(max-width: 1150px) {
     .bar { min-height: 72px; gap: .5rem; }
     .bar > nav { display: none; }
     .resume { margin-left: auto; }
@@ -64,5 +89,7 @@ import Icon from './Icon.astro';
     .resume { padding: .55rem .7rem; font-size: .85rem; text-transform: capitalize; gap: .35rem; }
     .resume span span { display: none; }
   }
-  @media(max-width: 410px) { .brand span { display: none; } }
+  @media(max-width: 465px) { .resume span { display: none; } .resume { width:44px; } }
+  nav a[aria-current] {color:var(--blue);box-shadow:inset 0 -2px var(--blue);}
+  details nav { max-height:calc(100dvh - 74px); overflow:auto; }
 </style>

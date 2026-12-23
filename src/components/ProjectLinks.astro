@@ -9,12 +9,12 @@ const repo = project.repo && profile.github + '/' + project.repo;
 ---
 <div class="links">
   {card && <a class="link" href={import.meta.env.BASE_URL + 'projects/' + project.slug + '/'} aria-label={'Подробнее о проекте ' + project.title}>Подробнее <Icon name="right" size={17}/></a>}
-  {project.demo && <a href={project.demo}>Открыть демо</a>}
-  {repo && <a href={repo} aria-label={'Исходный код проекта ' + project.title}><Icon name="github" size={17}/>Исходный код</a>}
+  {project.demo && <a href={project.demo}>Открыть демо <Icon name="external" size={16}/></a>}
+  {repo && <a href={repo} ><Icon name="github" size={17}/>{project.slug === 'docpipeai' ? 'GitHub — материалы проекта' : 'GitHub'}</a>}
   {!card && repo && project.docs && <a href={repo + '/blob/main/' + project.docs}>Документация <Icon name="external" size={15}/></a>}
-  {project.video && <a href={project.video}>Смотреть скринкаст</a>}
+  {project.video && <a href={project.video}><Icon name="play" size={16}/>Смотреть скринкаст</a>}
 </div>
 <style>
-  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.2rem; font-weight: 700; font-size: .94rem; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .95rem; font-weight: 700; font-size: .92rem; }
   a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
 </style>

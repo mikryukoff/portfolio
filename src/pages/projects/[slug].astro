@@ -6,85 +6,105 @@ import { profile } from '../../content/ru';
 import ProjectLinks from '../../components/ProjectLinks.astro';
 import Icon from '../../components/Icon.astro';
 import Gallery from '../../components/Gallery.astro';
+import Cover from '../../components/Cover.astro';
 
 export function getStaticPaths() {
   return projects.map(project => ({ params: { slug: project.slug }, props: { project } }));
 }
 interface Props { project: Project }
 const { project } = Astro.props;
+const back = import.meta.env.BASE_URL + '#projects';
 ---
 <Page title={project.title + ' — ' + profile.name} description={project.intro + ' ' + project.highlight}>
   <article>
     <div class="top">
       <div class="column">
-        <a class="link" href={import.meta.env.BASE_URL + '#projects'}><Icon name="left" size={18}/>Все проекты</a>
-        <p class="category">{categories[project.kind]}</p>
-        <h1>{project.title}</h1>
-        {project.period && <p class="period">{project.period} · {project.role}</p>}
-        <p class="summary">{project.intro}</p>
-        <strong>{project.highlight}</strong>
+        <a class="link" href={back}><Icon name="left" size={18}/>Все проекты</a>
+        <div class:list={{illustrated:!project.images}}>
+          <div>
+            <p class="category">{categories[project.kind]}{project.period && ' · ' + project.period}</p>
+            <h1>{project.title}</h1>
+            <p class="summary">{project.intro}</p>
+            <strong>{project.role}</strong>
+          </div>
+          {!project.images && <div class="cover"><Cover slug={project.slug}/></div>}
+        </div>
+        <h2>{project.highlight}</h2>
+        <p>{project.result}</p>
+        {project.metrics && <dl>{project.metrics.map(([value,label]) =>
+          <div><dt>{value}</dt><dd>{label}</dd></div>)}</dl>}
+        <ProjectLinks project={project}/>
       </div>
     </div>
     <div class="column detail">
-      {!project.sample && <Gallery project={project} />}
-      <h2>Задача</h2>
-      <p>{project.problem}</p>
-      {project.solution && <><h2>Решение</h2><p>{project.solution}</p></>}
-      <h2>Результат</h2>
-      {project.metrics && <dl>{project.metrics.map(([value, label]) =>
-        <div><dt>{value}</dt><dd>{label}</dd></div>)}</dl>}
-      <p>{project.result}</p>
-      {project.sample && <>
-        <section id="interface"><Gallery project={project} heading="Как работает система" /></section>
-        <section id="sample">
-          <h2>Результат работы системы</h2>
-          <p>{project.sample.description}</p>
-          <p>{project.sample.limits}</p>
-          <div class="downloads">
-            <a class="btn primary" href={project.sample.pdf}>Посмотреть пример паспорта (PDF)</a>
-            <a class="btn" href={project.sample.pdf} download><Icon name="download" />Скачать пример паспорта</a>
-          </div>
-          <p>Обезличенный пример документа, сформированного системой DocPipeAI</p>
-          <Gallery project={{...project, images: project.sample.images}} heading="Страницы паспорта" />
-        </section>
-      </>}
-      <h2>Мой вклад</h2>
-      {!project.period && <b>{project.role}</b>}
-      <p>{project.contribution}</p>
-      <h2>Архитектура и реализация</h2>
-      <p>{project.architecture}</p>
-      <h2>Тестирование</h2>
-      <p>{project.testing}</p>
-      <h2>Технологии</h2>
-      <ul class="tags">{project.tech.map(item => <li>{item}</li>)}</ul>
-      {(project.repo || project.demo || project.video) && <>
-        <h2>Материалы проекта</h2>
-        <ProjectLinks project={project} />
-      </>}
-      <div class="bottom">
-        <a class="link" href={import.meta.env.BASE_URL + '#projects'}><Icon name="left" size={18}/>Все проекты</a>
-        <a class="btn primary" href={import.meta.env.BASE_URL + '#contacts'}>Связаться со мной</a>
+      {project.images && <section id="interface"><Gallery project={project}/></section>}
+      {project.sample && <section id="sample">
+        <h2>Демонстрационный паспорт</h2>
+        <p>{project.sample.description}</p>
+        <p>{project.sample.limits}</p>
+        <div class="downloads">
+          <a class="btn primary" href={project.sample.pdf}>Посмотреть пример паспорта (PDF)</a>
+          <a class="btn" href={project.sample.pdf} download><Icon name="download"/>Скачать пример паспорта</a>
+        </div>
+        <p>Обезличенный пример документа, сформированного системой DocPipeAI</p>
+        <Gallery project={{...project, images: project.sample.images}} heading="Страницы паспорта"/>
+      </section>}
+      <div class="pair">
+        <div><h2>Задача</h2><p>{project.problem}</p></div>
+        <div><h2>Решение</h2><p>{project.solution}</p></div>
       </div>
+      <h2>Мой вклад</h2>
+      <ul class="points">{project.contribution.map(point => <li>{point}</li>)}</ul>
+      <h2>Архитектура</h2>
+      <p>{project.architecture}</p>
+      <ul class="tags">{project.tech.map(t => <li>{t}</li>)}</ul>
+      <details>
+        <summary>Как проверял работу</summary>
+        <p>{project.testing}</p>
+      </details>
+      <ProjectLinks project={project}/>
+      <a class="link" href={back}><Icon name="left" size={18}/>Все проекты</a>
     </div>
   </article>
 </Page>
 <style>
-  .period { margin-top: .8rem; font-weight: 700; }
-  #sample { margin: 3rem 0; padding: clamp(1rem,3vw,2rem); background: var(--pale); border-radius: 16px; }
-  #sample h2 { margin-top: 0; }
-  #sample p + p { margin-top: 1rem; }
-  .downloads { display: flex; gap: .8rem; flex-wrap: wrap; margin-block: 1.5rem; text-align: center; }
-  .downloads a { max-width: 100%; }
-  dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(280px,100%),1fr)); gap: 1rem; padding: 1.25rem; border-radius: 14px; background: var(--pale); margin: 1rem 0; }
-  dt { font-size: 1.55rem; color: var(--blue); font-weight: 800; }
-  .column { width: min(780px, 88%); margin: auto; }
-  .top { background: var(--pale); padding-block: 2.5rem 3.5rem; }
-  .category { margin: 2rem 0 .55rem; font-weight: 700; }
-  h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); overflow-wrap: anywhere; }
-  .summary { font-size: clamp(1.1rem, 2vw, 1.35rem); margin-block: 1.2rem; }
-  strong { font-size: 1.25rem; color: var(--blue); }
-  h2 { margin: 2.6rem 0 .8rem; font-size: clamp(1.5rem, 3vw, 1.9rem); }
-  b { display: block; margin-bottom: .55rem; }
-  .detail p { font-size: 1.08rem; line-height: 1.8; }
-  .bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; border-top: 1px solid var(--line); margin: 2.5rem 0 4rem; padding-top: 2rem; }
+  .top { background:var(--pale); padding:1.7rem 0; }
+  .column { width:min(994px,88%); margin-inline:auto; }
+  .link { min-height:44px; }
+  .illustrated,.pair { display:grid; grid-template-columns:1.45fr 1fr; gap:2.5rem; align-items:center; }
+  .cover { border-radius:18px; overflow:hidden; }
+  .category { margin-top:1.3rem; }
+  h1 { font-size:clamp(1.8rem,5vw,3.7rem); margin:.45rem 0 .65rem; }
+  .summary { font-size:1.22rem; line-height:1.45; max-width:720px; }
+  strong { display:block; margin:.65rem 0 0; }
+  h2 { font-size:1.65rem; margin:2.1rem 0 .75rem; }
+  .top h2 { color:var(--blue); font-size:1.4rem; margin:1.4rem 0 .35rem; }
+  .top p:not(.category),.detail p { max-width:80ch; margin-bottom:.8rem; }
+  .pair { grid-template-columns:1fr 1fr; align-items:start; }
+  .points { padding-left:1.3rem; }
+  .points li { padding-left:.25rem; margin:.4rem 0; }
+  .points li::marker { color:var(--blue); }
+  dl { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin:1rem 0; }
+  dt { color:var(--blue); font-size:1.85rem; font-weight:800; letter-spacing:-.05em; }
+  dd { font-size:.92rem; }
+  #sample { margin-top:2rem; border-block:1px solid var(--line); padding-bottom:2rem; }
+  .downloads { display:flex; flex-wrap:wrap; gap:.85rem; margin:1.3rem 0 .7rem; }
+  details { border-block:1px solid var(--line); margin:1.65rem 0 1rem; }
+  summary { cursor:pointer; font-weight:750; padding-block:1rem; }
+  .detail { padding-bottom:3.5rem; }
+  .detail .link { margin-top:1.4rem; }
+  @media(max-width:900px) {
+    .illustrated, .pair {display:block;}
+    .cover {display:none;}
+    dl {grid-template-columns:repeat(2,1fr);}
+  }
+  @media(max-width:540px) {
+    .top {padding:1rem 0;}
+    .column {width:calc(100% - 40px);}
+    h1 {font-size:clamp(1.8rem,8.6vw,2.6rem);}
+    .summary {font-size:1.08rem;}
+    dt {font-size:1.38rem;}
+    dd {font-size:.87rem;}
+    .btn {padding-inline:.5rem; font-size:.91rem; width:100%;}
+  }
 </style>

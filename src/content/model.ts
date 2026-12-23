@@ -1,8 +1,7 @@
 export interface Project {
   slug: string;
-  action: string;
   period?: string;
-  solution?: string;
+  solution: string;
   sample?: {
     pdf: string;
     description: string;
@@ -11,12 +10,12 @@ export interface Project {
   };
   metrics?: [string, string][];
   title: string;
-  kind: 'commercial' | 'personal' | 'test' | 'team';
+  kind: 'commercial' | 'personal' | 'test' | 'team' | 'practice';
   role: string;
   intro: string;
   highlight: string;
   problem: string;
-  contribution: string;
+  contribution: string[];
   result: string;
   architecture: string;
   testing: string;

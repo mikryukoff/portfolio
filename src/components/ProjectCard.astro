@@ -1,38 +1,60 @@
 ---
 import type { Project } from '../content/model';
-
+import { categories } from '../content/projects.ru';
 import ProjectLinks from './ProjectLinks.astro';
 import Gallery from './Gallery.astro';
+import Cover from './Cover.astro';
+
 interface Props { project: Project }
-const { project } = Astro.props;
+const {project} = Astro.props;
+const featured = !!project.sample;
 ---
-<article class:list={{ featured: !!project.metrics }}>
-  <h4>{project.metrics && <small>Коммерческий проект</small>}{project.title}</h4>
-  {project.images && <div class="visual"><Gallery project={project} preview /></div>}
-  <p>{project.intro}</p>
-  <strong>{project.highlight}{project.metrics && <small>{project.metrics[1][0]} {project.metrics[1][1]}</small>}</strong>
-  <div class="meta">
-    <p><b>{project.role}</b></p><p>{project.action}</p>
-    <ul class="tags">{project.tech.slice(0,3).map(item => <li>{item}</li>)}</ul>
+<article class:list={['card',{featured}]}>
+  <div class:list={['media',{screen:project.images}]}>
+    {project.images ? <Gallery project={project} preview/> : <Cover slug={project.slug}/>}
   </div>
-  <ProjectLinks project={project} card />
+  <div class="copy">
+    <p class="category">{categories[project.kind]}</p>
+    <h3>{project.title}</h3>
+    <p>{project.intro}</p>
+    <p class="role">{project.role}</p>
+    <strong>{project.highlight}</strong>
+    {featured && <div class="numbers">{project.metrics?.slice(0,2).map(([amount,label]) =>
+      <div><b>{amount}</b>{label}</div>)}</div>}
+    <ul class="tags">{project.tech.slice(0,featured ? 5 : 4).map(t => <li>{t}</li>)}</ul>
+    <ProjectLinks project={project} card/>
+  </div>
 </article>
 <style>
-  article { display: flex; flex-direction: column; align-items: start; padding: clamp(1.25rem, 2vw, 1.8rem); padding-bottom: 1rem; background: white; border-radius: 16px; border: 1px solid var(--line); }
-  small { display: block; font-size: .94rem; letter-spacing: normal; margin: .5rem 0; color: var(--blue); }
-  .visual { width: 100%; }
-  .featured { grid-column: 1/-1; border-left: 5px solid var(--blue); }
-  .featured h4 { font-size: 2rem; }
-  .featured strong { font-size: 1.45rem; color: var(--blue); }
-  .featured :global(.link) { background: var(--blue); color: white; padding: .6rem 1rem; border-radius: 9px; }
-  @media(min-width: 900px) {
-    .featured, article:only-child { display: grid; grid-template-columns: 1.25fr 1fr; column-gap: 3rem; }
-    .featured .visual { grid-column: 2; grid-row: 1/6; }
-    .featured .meta { padding: 0; border: none; }
-    article:only-child .meta { grid-column: 2; grid-row: 1/4; margin: auto 0; border: none; }
+  article { display:flex; flex-direction:column; border:1px solid var(--line); border-radius:18px; background:white; overflow:hidden; }
+  article:hover { border-color:#b1c6ef; box-shadow:0 10px 32px #233e6b0e; }
+  .media { display:grid; align-items:center; }
+  .screen { background:#e5eeff; padding:1rem 1.4rem; }
+  article:not(.featured) .media { aspect-ratio:2/1; width:100%; overflow:hidden; }
+  article:not(.featured) .screen { padding:.65rem; }
+  article:not(.featured) .media :global(.gallery) { width:auto; }
+  article:not(.featured) .media :global(img) { height:auto; max-height:var(--preview); width:auto; }
+  article:not(.featured) {container-type:inline-size;}
+  .screen { --preview:calc(50cqw - 1.5rem); }
+  .copy { display:flex; flex-direction:column; flex:1; padding:1.45rem 1.45rem .85rem; }
+  h3 { font-size:1.55rem; margin:.35rem 0 .65rem; }
+  .role { font-size:.92rem; margin:.8rem 0 .25rem; }
+  strong { line-height:1.42; }
+  ul { margin:auto 0 .45rem; padding-top:1rem; }
+  .featured { display:grid; grid-template-columns:1fr 1fr; grid-column:1/-1; }
+  .featured .media { order:1; padding:1.65rem; }
+  .featured .copy { align-self:center; padding:2.2rem; }
+  .featured h3 { font-size:2.15rem; }
+  .featured strong { font-size:1.2rem; }
+  .numbers { display:flex; gap:1.5rem; font-size:.89rem; color:var(--text); margin:.9rem 0 .35rem; }
+  b { display:block; color:var(--blue); font-size:clamp(1.25rem,2vw,1.7rem); letter-spacing:-.045em; }
+  @media(max-width: 930px) { .featured .copy {padding:1.25rem;} }
+  @media(max-width:760px) {
+    .featured { display:flex; }
+    .featured .media {order:0;padding:1rem;}
+    .copy,.featured .copy {padding:1.15rem 1.1rem .7rem;}
+    .numbers {gap:.6rem;}
+    .numbers div {flex:1;}
+    h3 {font-size:1.42rem;}
   }
-  h4 { font-size: 1.45rem; letter-spacing: -.035em; line-height: 1.25; margin: 0 0 .9rem; }
-  strong { margin: 1rem 0 1.2rem; line-height: 1.45; }
-  .meta { margin-top: auto; width: 100%; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); margin-bottom: .55rem; font-size: .9rem; }
-  .tags { margin-top: .65rem; }
 </style>

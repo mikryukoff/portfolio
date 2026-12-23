@@ -14,7 +14,7 @@ let count = 0;
 function check(target, page) {
   assert(target.trim(), 'Empty link on ' + page);
   const url = new URL(target, origin + base + page);
-  if (url.origin !== origin) {
+  if (url.origin !== origin || target === "https://mikryukoff.github.io/LENIVINS-AI_test/") {
     assert(['mailto:', 'https:'].includes(url.protocol), target);
     external.add(target);
     return;
@@ -46,6 +46,7 @@ for (const file of pages) {
   for (const [,sources] of html.matchAll(/\ssrcset="(.*?)"/g)) {
     for (const item of sources.split(',')) check(item.trim().split(/\s/)[0],path);
   }
+  for (const [,src] of html.matchAll(/--art:\s*url\(([^)]+)\)/g)) check(src, path);
   for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) assert.match(tag,/\salt="/);
 }
 for (const file of files.filter(p => p.endsWith('.css'))) {
@@ -53,7 +54,7 @@ for (const file of files.filter(p => p.endsWith('.css'))) {
     if (!src.startsWith('data:')) check(src,file);
   }
 }
-assert(pages.length >= 3 && pages.includes('/404.html'));
+assert(pages.length === 12 && pages.includes('/404.html'));
 assert.deepEqual(sitemap.sort(),indexed.sort());
 assert(read('/robots.txt').includes('Sitemap: ' + origin + base + '/sitemap.xml'));
 assert(read('/docpipeai-passport-demo.pdf').startsWith('%PDF-'));

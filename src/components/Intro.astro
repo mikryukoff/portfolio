@@ -1,96 +1,68 @@
 ---
-import { profile, stats } from '../content/ru';
+import { profile } from '../content/ru';
 import Icon from './Icon.astro';
 import { Image } from 'astro:assets';
 import { asset } from '../content/media';
 const photo = await asset('profile', 'portrait.jpg');
 ---
-<div class="wrap intro">
-  <div class="copy">
-    <p class="available">{profile.available}<span>{profile.location}</span></p>
-    <h1>{profile.name}</h1>
-    <p class="role" lang="en">{profile.role}</p>
+<div class="intro wrap">
+  <div>
+    <p class="available">{profile.available}</p>
+    <h1 lang="en">{profile.role}</h1>
+    <p class="focus" lang="en">{profile.focus}</p>
     <p class="lead">{profile.description}</p>
     <div class="actions">
       <a href="#projects" class="btn primary">Смотреть проекты <Icon name="down" size={18}/></a>
-      <a href="#contacts" class="btn"><Icon name="mail" size={19}/>Связаться со мной</a>
-      <a class="git" href={profile.github}><Icon name="github" size={22}/>GitHub<Icon name="external" size={15}/></a>
+      <a href={profile.resume} class="btn" download={profile.filename}><Icon name="download" size={18}/>Скачать резюме</a>
+    </div>
+    <div class="quick">
+      <a href={profile.github}><Icon name="github"/>GitHub</a>
+      <a href="#contacts"><Icon name="mail"/>Связаться</a>
+      <span>{profile.location}</span>
     </div>
   </div>
   {photo ? <Image class="portrait" src={photo} width={720} format="webp" alt={profile.name} loading="eager"/> :
-    <img class="drawing" src={import.meta.env.BASE_URL + 'layers.svg'} width="560" height="460" fetchpriority="high" alt="" />}
-</div>
-<div class="band">
-  <ul class="wrap stats">
-    {stats.map(({icon, value, label}) => <li>
-      <span><Icon name={icon} size={28}/></span>
-      <div><strong>{value}</strong><p>{label}</p></div>
-    </li>)}
-  </ul>
+    <div class="art" aria-hidden="true" style={{'--art': 'url(' + import.meta.env.BASE_URL + 'network.webp)'}}>
+      <span>Python</span><span>FastAPI</span><span>LangGraph</span>
+    </div>}
 </div>
 <style>
-  .intro { display: grid; align-items: center; grid-template-columns: 55% 45%; padding-block: clamp(3rem, 3vw, 4rem); }
-  .available { color: var(--blue); font-weight: 700; display: flex; align-items: center; gap: .7rem; font-size: .93rem; }
-  .available { flex-wrap: wrap; row-gap: .25rem; }
-  .available span { color: var(--text); font-weight: 550; }
-  .available::before { content: ''; display: block; width: 9px; height: 9px; margin-left: 4px; background: currentColor; border-radius: 50%; box-shadow: 0 0 0 5px #eaf2ff; }
-  h1 { margin: 1.1rem 0 .55rem -.045em; letter-spacing: -.05em; word-spacing: .04em; }
-  .role { color: var(--blue); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -.035em; line-height: 1.35; }
-  .lead { font-size: clamp(1.05rem, 1.38vw, 1.18rem); max-width: 555px; line-height: 1.7; margin: 1.45rem 0 2rem; }
-  .actions, .git { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
-  .git { min-height: 44px; font-weight: 750; gap: .42rem; margin-left: .6rem; }
-  .portrait { width: min(75%,310px); aspect-ratio: 4/5; object-fit: cover; object-position: center 30%; margin: auto; border-radius: 18px; }
-  .drawing { width: 105%; max-width: 105%; }
-  .band { background: var(--pale); border-block: 1px solid var(--line); }
-  .stats { display: grid; grid-template-columns: .92fr 1.15fr 1fr; list-style: none; padding: 2.45rem 0; }
-  li { display: flex; gap: clamp(.8rem, 1.5vw, 1.4rem); align-items: center; }
-  li + li { border-left: 1px solid #cfddf4; padding-left: clamp(1rem,4vw,4rem); }
-  li span { display: grid; place-items: center; background: #e2edff; border-radius: 15px; width: 56px; height: 56px; color: var(--blue); flex-shrink: 0; }
-  strong { display: block; font-size: clamp(1.5rem, 2.45vw, 2.2rem); line-height: 1.12; letter-spacing: -.04em; font-weight: 800; }
-  li p { font-size: .98rem; margin-top: .45rem; line-height: 1.45; max-width: 220px; }
-  li:first-child p { max-width: 175px; }
-  @media(min-width: 981px) and (max-height: 830px) {
-    .intro { padding-block: 2.25rem; }
-    .drawing { width: 98%; justify-self: end; }
-    .stats { padding-block: 1.9rem; }
+  .intro { display:grid; grid-template-columns: 56% 44%; align-items:center; padding-block: clamp(2.2rem,4.4vw,4.5rem); position:relative; }
+  .available { display:flex; align-items:center; gap: .65rem; font-size:.91rem; font-weight:700; color:var(--text); }
+  .available::before { content:''; width:9px; height:9px; margin-left:4px; border-radius:50%; background:#128358; box-shadow:0 0 0 4px #e2f6ec; }
+  h1 { font-size:clamp(3.25rem,5.55vw,5rem); letter-spacing:-.051em; line-height:1.03; margin:1rem 0 .9rem -.045em; max-width: 8.5em; text-wrap:wrap; }
+  .focus { font-size:clamp(1.12rem,1.78vw,1.55rem); font-weight:750; color:var(--blue); letter-spacing:-.03em; }
+  .lead { max-width: 540px; font-size:1.13rem; margin:1.2rem 0 1.65rem; }
+  .actions,.quick,.quick a { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; }
+  .quick { gap:.5rem 1.3rem; margin-top:1.05rem; font-size:.91rem; color:var(--text); }
+  .quick a { font-weight:750; gap:.45rem; color:var(--ink); min-height:42px; }
+  .quick a:hover { color:var(--blue); }
+  .quick span { border-left:1px solid #c7d1e1; padding-left:1.2rem; }
+  .portrait { width:min(74%,330px); margin:auto; aspect-ratio:4/5; object-fit:cover; object-position:center 30%; border-radius:18px; }
+  .art { position:relative; display:grid; place-items:center; isolation:isolate; }
+  .art::before { content:''; position:absolute; inset:-8% -6%; z-index:-1; background:radial-gradient(#a9bce7 1px, transparent 1.2px) center/17px 17px; mask-image:radial-gradient(ellipse,#000 30%,transparent 73%); }
+  .art::after { content:''; width:91%; aspect-ratio:1250/1100; background:var(--art) center/contain no-repeat; }
+  .art span { position:absolute; font:600 .86rem/1.5 Consolas,monospace; padding:.42rem .85rem; background:#fff; border:1px solid #d6e0f8; border-radius:9px; box-shadow:0 5px 15px #10276412; display:flex; gap:.45rem; align-items:center; }
+  .art span::before { content:''; width:7px; height:7px; background:var(--blue); border-radius:50%; }
+  .art span:first-of-type { left:4%; top:17%; }
+  .art span:nth-of-type(2) { right:0; top:46%; }
+  .art span:last-of-type { left:11%; bottom:9%; }
+  @media(max-width: 1030px) {
+    .quick span { width:100%; border:0; padding:0; }
+    .btn { padding-inline:.9rem; font-size:.9rem; }
+    .lead { font-size:1rem; }
   }
-  @media(max-width: 1170px) {
-    .btn { padding-inline: .9rem; font-size: .93rem; }
-    .git { margin: 0; }
-    .intro { grid-template-columns: 59% 41%; }
-    li + li { padding-left: 2vw; }
+  @media(max-width: 830px) {
+    .intro { display:block; }
+    .art { display:none; }
+    .portrait { position:absolute; right:0; top:1rem; width:65px; }
+    .intro:has(.portrait) .available { margin-right:70px; min-height:54px; }
+    h1 { font-size:clamp(2.25rem,10.1vw,4rem); }
+    .focus { line-height:1.35; font-size:clamp(.93rem,4vw,1.15rem); }
+    .actions { display:grid;grid-template-columns:1fr 1fr;max-width:440px;gap:.5rem; }
+    .btn { padding:.7rem .25rem; font-size:clamp(.82rem,3.65vw,.94rem); gap:.3rem; }
+    .lead { margin:1rem 0 1.25rem; }
+    .quick { margin-top:.6rem; row-gap:.1rem; }
   }
-  @media(max-width: 980px) {
-    .intro { grid-template-columns: 62% 38%; }
-    li { flex-direction: column; align-items: start; padding-right: .5rem; }
-    .drawing { width: 114%; max-width: 114%; margin-left: -5%; }
-  }
-  @media(max-width: 800px) {
-    .intro { display: block; }
-    h1 { font-size: clamp(2rem, 9.4vw, 3.4rem); }
-    .role { text-wrap: pretty; }
-    .drawing { display: none; }
-    .portrait { width: 80px; margin: 0; position: absolute; top: 1rem; right: 0; }
-    .intro:has(.portrait) { position: relative; }
-    .intro:has(.portrait) .available { padding-right: 88px; min-height: 94px; align-content: center; }
-    .lead { margin: .85rem 0 1rem; }
-  }
-  @media(max-width: 680px) {
-    .intro { padding: 1.65rem 0 1.45rem; }
-    .stats { display: flex; flex-direction: column; padding: .5rem 0; }
-    li, li + li { flex-direction: row; align-items: center; gap: 1rem; padding: .8rem 0; border-left: 0; }
-    li + li { border-top: 1px solid var(--line); }
-    li span { width: 48px; height: 48px; }
-    li p, li:first-child p { margin-top: .2rem; font-size: .91rem; max-width: none; }
-    .actions { gap: .6rem; }
-  }
-  @media(max-width: 500px) {
-    .actions { display: grid; grid-template-columns: 1fr auto; }
-    .primary { grid-column: span 2; }
-    .git { justify-content: center; padding-inline: .4rem; font-size: .92rem; }
-  }
-  @media(max-width: 350px) {
-    .actions { display: flex; }
-    .actions a { width: 100%; }
-  }
+  @media(max-width:370px){.btn :global(svg){display:none}}
 </style>

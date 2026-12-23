@@ -14,10 +14,10 @@ const images = await gallery(project);
     const full = await getImage({src, format: 'webp', quality: 93});
     return <figure>
       <a href={full.src} data-zoom aria-label={'Увеличить изображение. ' + alt}>
-        <Image src={src} alt={alt} loading="lazy" format="webp" quality={85}
-          width={Math.min(src.width, preview ? 740 : 1400)}
-          widths={preview ? [360, 740] : [480, 800, 1400]}
-          sizes={preview ? '(max-width: 680px) 86vw, 360px' : '(max-width: 900px) 88vw, 780px'} />
+        <Image src={src} alt={alt} loading="lazy" format="webp" quality={96}
+          width={Math.min(src.width, 1400)}
+          widths={[480, 800, Math.min(src.width,1400)]}
+          sizes={preview && project.sample ? '(max-width: 760px) 85vw, 540px' : '(max-width: 760px) 88vw, 490px'} />
       </a>
       {!preview && <figcaption>{alt}</figcaption>}
     </figure>;
@@ -59,14 +59,23 @@ const images = await gallery(project);
 </script>
 <style>
   .gallery { width: 100%; }
-  .preview { margin-bottom: 1rem; }
+  .preview { max-width:540px; margin:auto; }
   h2 { margin: 2.6rem 0 1rem; font-size: 1.75rem; }
 
   a { display: block; cursor: zoom-in; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
   a img { width: 100%; }
+  .preview a { box-shadow:0 10px 30px #14285817; }
   .gallery:not(.preview) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.4rem; align-items: start; }
   h2 { grid-column: 1/-1; }
-  @media(max-width: 600px) { .gallery:not(.preview) { grid-template-columns: 1fr; } }
+  @media(min-width:761px) {
+    .gallery:not(.preview) { grid-template-columns:repeat(6,minmax(0,1fr)); }
+    figure { grid-column:span 3; }
+    /* Для нечётного числа снимков последние три занимают целый ряд. */
+    figure:nth-last-of-type(3):nth-of-type(odd),
+    figure:nth-last-of-type(3):nth-of-type(odd) ~ figure { grid-column:span 2; }
+    figure:only-of-type { grid-column:1/-1; }
+  }
+  @media(max-width:760px) { .gallery:not(.preview) { grid-template-columns: 1fr; } }
   .full :global(img) { width: auto; margin: auto; max-width: 100%; }
   .actual .full :global(img) { max-width: none; }
   button[type=button] { width: auto; padding: 0 1rem; color: var(--blue); margin-right: auto; }

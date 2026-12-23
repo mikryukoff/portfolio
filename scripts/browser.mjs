@@ -1,11 +1,12 @@
 // Optional. See docs/AUDIT.md for the isolated Playwright installation.
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const requireQA = createRequire(new URL('../.cache/qa/package.json', import.meta.url));
 const { chromium } = requireQA('playwright-core');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
-const page = await browser.newPage();
+const page = await browser.newPage({reducedMotion: 'reduce'});
 const url = process.env.PORTFOLIO_URL || 'http://127.0.0.1:4388/portfolio/';
 const errors = new Set();
 page.on('pageerror', error => errors.add(error.message));
@@ -14,11 +15,13 @@ page.on('console', msg => {
 });
 
 async function inspect() {
+  const capture = { style: 'header { position:relative !important; top:auto !important; }' };
   await page.goto(url);
+  assert.equal((await page.request.get(url + 'network.webp')).status(), 200);
   const paths = await page.locator('article a[href^="/portfolio/projects/"]').evaluateAll(
     links => links.map(link => link.pathname.slice('/portfolio/'.length)),
   );
-  assert(paths.length && paths.length === new Set(paths).size);
+  assert(paths.length === 10 && paths.length === new Set(paths).size);
   for (const width of [1440, 1280, 1024, 820, 768, 540, 390, 360, 320]) {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 960 });
     for (const path of ['', ...paths, '404.html']) {
@@ -32,14 +35,16 @@ async function inspect() {
         }));
       });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, width + ' ' + path);
-      if ([390,1440].includes(width) && ['', 'projects/docpipeai/', 'projects/expim/'].includes(path)) {
+      if ([390,1440].includes(width) && ['', 'projects/docpipeai/', 'projects/expim/', 'projects/common/'].includes(path)) {
         const name = path.split('/')[1] || 'home';
         const prefix = 'docs/audit/' + name + '-' + width;
-        if (!path) await page.screenshot({path: prefix + '.png'});
-        await page.screenshot({path: prefix + '-full.png', fullPage: true});
+        if (!path) await page.screenshot({...capture, path: prefix + '.png'});
+        await page.screenshot({...capture, path: prefix + '-full.png', fullPage: true});
         if (!path && width === 1440) {
-          await page.locator('article.featured').screenshot({path: 'docs/audit/docpipeai-card.png'});
-          await page.locator('#experience').screenshot({path: 'docs/audit/experience.png'});
+          await page.locator('article.featured').screenshot({...capture, path: 'docs/audit/docpipeai-card.png'});
+          for (const id of ['about','experience','projects','education']) {
+            await page.locator('#' + id).screenshot({...capture, path: 'docs/audit/' + id + (id === 'projects' ? '-section' : '') + '.png'});
+          }
           await page.evaluate(() => document.querySelector('#projects').scrollIntoView());
           await page.screenshot({path: 'docs/audit/projects.png'});
         }
@@ -52,7 +57,7 @@ async function inspect() {
     await page.evaluate(async () => Promise.all([...document.images].map(img => { img.loading = 'eager'; return img.decode(); })));
     for (const id of ['interface', 'sample']) {
       const section = page.locator('#' + id);
-      await section.screenshot({path: 'docs/audit/' + id + '-' + width + '.png'});
+      await section.screenshot({...capture, path: 'docs/audit/' + id + '-' + width + '.png'});
       const trigger = section.locator('[data-zoom]').nth(id === 'sample' ? 1 : 0);
       await trigger.focus();
       await key('Enter');
@@ -71,6 +76,18 @@ async function inspect() {
     await page.locator('#sample a[download]').click();
     assert.equal((await pending).suggestedFilename(), 'docpipeai-passport-demo.pdf');
   }
+  await page.setViewportSize({width: 1440,height:960});
+  let zoomed = 0;
+  for (const path of paths) {
+    await page.goto(url + path);
+    for (const link of await page.locator('[data-zoom]').all()) {
+      await link.click();
+      await page.locator('dialog[open] img').evaluate(img => img.decode());
+      await key('Escape');
+      zoomed++;
+    }
+  }
+  assert.equal(zoomed, 14);
   assert.deepEqual([...errors], []);
 }
 
@@ -102,7 +119,24 @@ async function keyboard() {
   await tab('a[download]');
   const download = page.waitForEvent('download');
   await key('Enter');
-  assert.equal((await download).suggestedFilename(), 'resume.pdf');
+  const filename = 'CV_Mikryukov_Denis_Python_Backend_Developer.pdf';
+  const resume = readFileSync('public/resume.pdf');
+  async function verifyResume(file) {
+    assert.equal(file.suggestedFilename(), filename);
+    assert.deepEqual(readFileSync(await file.path()), resume);
+  }
+  await verifyResume(await download);
+  await page.goto(url);
+  for (const selector of ['header','.intro','#contacts']) {
+    const pending = page.waitForEvent('download');
+    await page.locator(selector + ' a[download]').click();
+    await verifyResume(await pending);
+  }
+  for (const id of ['about','experience','projects','skills','education','contacts']) {
+    await page.locator('.bar > nav a[href$="#' + id + '"]').click();
+    await page.waitForSelector('.bar > nav a[href$="#' + id + '"][aria-current]');
+    assert((await page.locator('#' + id).boundingBox()).y >= 72);
+  }
   await page.setViewportSize({width: 390, height: 844});
   await page.goto(url + 'projects/expim/');
   await tab('summary');

@@ -1,8 +1,14 @@
 # Денис Микрюков — портфолио
 
-Русскоязычный статический сайт на Astro, TypeScript и CSS. Главная, девять кейсов и страница 404. Резюме, иллюстрации и шрифт размещаются вместе с сайтом. Для просмотра не нужны ключи, база данных или внешние API.
+Русскоязычный статический сайт на Astro, TypeScript и CSS. Главная, десять кейсов и страница 404. Резюме, иллюстрации и шрифт размещаются вместе с сайтом. Для просмотра не нужны ключи, база данных или внешние API.
 
 [Коммерческий кейс DocPipeAI](http://localhost:4321/portfolio/projects/docpipeai/) содержит пять экранов системы и [обезличенный пример паспорта](public/docpipeai-passport-demo.pdf). Оригиналы не распространяются.
+
+## I09 · локальная версия для визуальной приёмки
+
+На первом экране — Python Backend Developer и AI Engineering / AI-assisted Development. Далее идут профиль, четыре периода работы и практики, десять проектов, навыки, образование с четырьмя сертификатами и контакты. Добавлены Common, два отдельных скринкаста и демо LENIVINS.AI. [Снимки до и после](docs/audit/README.md) · [Проверка по 12 пунктам](docs/AUDIT.md).
+
+[Резюме](public/resume.pdf) совпадает с переданным владельцем CV_Mikryukov_Denis_Python_Backend_Developer.pdf. В тексте PDF сохранились адреса Class Fund (404) и полного руководства DocPipeAI. До решения владельца по этим ссылкам и визуальной приёмки не отправлять I09 в main. Публичный сайт пока показывает I08.
 
 ## Локальный запуск
 
@@ -30,4 +36,4 @@ npm run preview
 - [Проверки и аудит](docs/AUDIT.md), [главный экран](docs/audit/home-1440.png), [мобильный экран](docs/audit/home-390.png)
 - [Подготовка GitHub Pages](docs/PUBLISH.md)
 
-[Сайт](https://mikryukoff.github.io/portfolio/) · [Репозиторий](https://github.com/mikryukoff/portfolio) · [Actions](https://github.com/mikryukoff/portfolio/actions/workflows/pages.yml). Публикация из main требует PAGES_ENABLED=true. Не загружайте исходные PDF и документы заказчика.
+[Сайт](https://mikryukoff.github.io/portfolio/) · [Репозиторий](https://github.com/mikryukoff/portfolio) · [Actions](https://github.com/mikryukoff/portfolio/actions/workflows/pages.yml). Публикация из main требует PAGES_ENABLED=true. Не загружайте другие версии резюме и исходные документы заказчика.
