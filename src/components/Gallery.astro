@@ -1,0 +1,69 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { Project } from '../content/model';
+import { gallery } from '../content/media';
+import Icon from './Icon.astro';
+
+interface Props { project: Project; preview?: boolean }
+const { project, preview = false } = Astro.props;
+const images = await gallery(project);
+---
+{images.length > 0 && <div class:list={['gallery', {preview}]}>
+  {!preview && <h2>Интерфейс</h2>}
+  {images.slice(0, preview ? 1 : images.length).map(async ({src, alt}) => {
+    const full = await getImage({src, format: 'webp', quality: 93});
+    return <figure>
+      <a href={full.src} data-zoom aria-label={'Увеличить изображение. ' + alt}>
+        <Image src={src} alt={alt} loading="lazy" format="webp" quality={85}
+          width={Math.min(src.width, preview ? 740 : 1400)}
+          widths={preview ? [360, 740] : [480, 800, 1400]}
+          sizes={preview ? '(max-width: 680px) 86vw, 360px' : '(max-width: 900px) 88vw, 780px'} />
+      </a>
+      {!preview && <figcaption>{alt}</figcaption>}
+    </figure>;
+  })}
+  <dialog aria-label="Увеличенное изображение">
+    <form method="dialog"><button aria-label="Закрыть изображение"><Icon name="close"/></button></form>
+    <div class="full"></div>
+  </dialog>
+</div>}
+<script>
+  for (const gallery of document.querySelectorAll('.gallery')) {
+    const dialog = gallery.querySelector('dialog');
+    if (!dialog?.showModal) continue;
+    gallery.querySelectorAll<HTMLAnchorElement>('a[data-zoom]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const photo = new Image();
+        photo.alt = link.querySelector('img')?.alt ?? '';
+        photo.src = link.href;
+        dialog.querySelector('.full')?.replaceChildren(photo);
+        dialog.showModal();
+      });
+    });
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+</script>
+<style>
+  .gallery { width: 100%; }
+  .preview { margin-bottom: 1rem; }
+  h2 { margin: 2.6rem 0 1rem; font-size: 1.75rem; }
+  figure + figure { margin-top: 2rem; }
+  a { display: block; cursor: zoom-in; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  a img { width: 100%; }
+  .preview img { aspect-ratio: 1.7; object-fit: cover; object-position: top; }
+  figcaption { margin-top: .45rem; font-size: .95rem; color: var(--text); }
+  dialog { border: 0; max-width: 96vw; max-height: 96dvh; padding: 0; border-radius: 10px; }
+  dialog::backdrop { background: #101c34cc; }
+  form { display: flex; justify-content: flex-end; position: sticky; top: 0; background: white; }
+  button { border: 0; background: white; display: grid; place-items: center; height: 46px; width: 46px; }
+  button:focus-visible { outline-offset: -4px; }
+  .full :global(img) { max-height: calc(95dvh - 46px); object-fit: contain; }
+  @media(max-width: 700px) {
+    .full { overflow: auto; width: 96vw; }
+    .full :global(img) { max-width: none; max-height: none; width: 1050px; }
+  }
+</style>

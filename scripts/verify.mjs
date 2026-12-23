@@ -1,0 +1,59 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const origin = 'https://mikryukoff.github.io';
+const read = path => readFileSync('dist' + path, 'utf8');
+const files = readdirSync('dist', {recursive:true}).map(p => '/' + p.replaceAll('\\','/'));
+const pages = files.filter(p => p.endsWith('.html'));
+const sitemap = [...read('/sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
+const indexed = [];
+const external = new Set();
+let count = 0;
+
+function check(target, page) {
+  assert(target.trim(), 'Empty link on ' + page);
+  const url = new URL(target, origin + page);
+  if (url.origin !== origin) {
+    assert(['mailto:', 'https:'].includes(url.protocol), target);
+    external.add(target);
+    return;
+  }
+  const file = decodeURIComponent(url.pathname) + (url.pathname.endsWith('/') ? 'index.html' : '');
+  assert(files.includes(file) && statSync('dist' + file).size > 0, page + ' -> ' + target);
+  if (url.hash) assert(read(file).includes('id="' + decodeURIComponent(url.hash.slice(1)) + '"'), target);
+  count++;
+}
+
+for (const file of pages) {
+  const html = read(file);
+  const path = file.replace(/index\.html$/, '');
+  assert.equal(html.match(/<h1\b/g)?.length, 1, file);
+  assert.match(html, /<title>[^<]+<\/title>/);
+  assert.match(html, /name="description" content="[^"]+"/);
+  assert.match(html, /property="og:title"/);
+  assert.match(html, /property="og:description"/);
+  const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/s)[1]);
+  assert.equal(data['@type'], 'Person');
+  if (path === '/404.html') assert(html.includes('content="noindex"'));
+  else {
+    assert(html.includes('rel="canonical" href="' + origin + path + '"'), path);
+    indexed.push(origin + path);
+    if (path !== '/') assert(read('/index.html').includes('href="' + path + '"'), path);
+  }
+  for (const [,target] of html.matchAll(/(?:\s(?:src|href)|property="og:image" content)="([^"]*)"/g)) check(target,path);
+  for (const [,sources] of html.matchAll(/\ssrcset="(.*?)"/g)) {
+    for (const item of sources.split(',')) check(item.trim().split(/\s/)[0],path);
+  }
+  for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) assert.match(tag,/\salt="/);
+}
+for (const file of files.filter(p => p.endsWith('.css'))) {
+  for (const [,src] of read(file).matchAll(/url\(["']?([^'")]+)["']?\)/g)) {
+    if (!src.startsWith('data:')) check(src,file);
+  }
+}
+assert(pages.length >= 3 && pages.includes('/404.html'));
+assert.deepEqual(sitemap.sort(),indexed.sort());
+assert(read('/robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'));
+assert(read('/resume.pdf').startsWith('%PDF-'));
+console.log(pages.length, 'HTML pages,', count, 'local references,', sitemap.length, 'indexed pages');
+console.log('External addresses for manual review:', [...external]);

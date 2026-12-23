@@ -1,0 +1,20 @@
+---
+import type { Project } from '../content/model';
+import { profile } from '../content/ru';
+import Icon from './Icon.astro';
+
+interface Props { project: Project; card?: boolean }
+const { project, card } = Astro.props;
+const repo = project.repo && profile.github + '/' + project.repo;
+---
+<div class="links">
+  {card && <a class="link" href={'/projects/' + project.slug + '/'} aria-label={'Подробнее о проекте ' + project.title}>Подробнее <Icon name="right" size={17}/></a>}
+  {project.demo && <a href={project.demo}>Открыть демо</a>}
+  {repo && <a href={repo} aria-label={'Исходный код проекта ' + project.title}><Icon name="github" size={17}/>Исходный код</a>}
+  {!card && repo && project.docs && <a href={repo + '/blob/main/' + project.docs}>Документация <Icon name="external" size={15}/></a>}
+  {project.video && <a href={project.video}>Смотреть скринкаст</a>}
+</div>
+<style>
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.2rem; font-weight: 700; font-size: .94rem; }
+  a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
+</style>

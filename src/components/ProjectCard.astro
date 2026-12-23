@@ -1,0 +1,28 @@
+---
+import type { Project } from '../content/model';
+import { categories } from '../content/projects.ru';
+import ProjectLinks from './ProjectLinks.astro';
+import Gallery from './Gallery.astro';
+interface Props { project: Project }
+const { project } = Astro.props;
+---
+<article>
+  <p class="kind">{categories[project.kind]}</p>
+  <h3>{project.title}</h3>
+  <Gallery project={project} preview />
+  <p>{project.intro}</p>
+  <strong>{project.highlight}</strong>
+  <div class="meta">
+    <p>{project.role}</p>
+    <ul class="tags">{project.tech.slice(0,4).map(item => <li>{item}</li>)}</ul>
+  </div>
+  <ProjectLinks project={project} card />
+</article>
+<style>
+  article { display: flex; flex-direction: column; align-items: start; padding: clamp(1.25rem, 2vw, 1.8rem); padding-bottom: 1rem; background: white; border-radius: 16px; border: 1px solid var(--line); }
+  .kind { font-size: .86rem; font-weight: 750; color: var(--blue); }
+  h3 { font-size: 1.52rem; margin-block: .55rem .9rem; }
+  strong { margin: 1rem 0 1.2rem; line-height: 1.45; }
+  .meta { margin-top: auto; width: 100%; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); margin-bottom: .55rem; font-size: .9rem; }
+  .tags { margin-top: .65rem; }
+</style>

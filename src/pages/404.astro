@@ -1,0 +1,17 @@
+---
+import Page from '../layouts/Page.astro';
+---
+<Page title="404 — Страница не найдена" description="Вернуться к портфолио или открыть список проектов." noindex>
+  <div class="wrap">
+    <p>Ошибка 404</p>
+    <h1>Страница не найдена</h1>
+    <a href="/" class="btn primary">На главную</a>
+    <a href="/#projects" class="btn">Смотреть проекты</a>
+  </div>
+</Page>
+<style>
+  .wrap { padding-block: 15vh; }
+  p { font-weight: 750; color: var(--blue); }
+  h1 { margin-block: 1rem 2.5rem; }
+  a { margin: 0 1rem 1rem 0; }
+</style>

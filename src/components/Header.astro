@@ -1,0 +1,68 @@
+---
+import { profile, nav } from '../content/ru';
+import Icon from './Icon.astro';
+---
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label={profile.name + ' — главная'}>
+      <img src="/favicon.svg" width="38" height="38" alt="" />
+      <span>{profile.name}</span>
+    </a>
+    <nav aria-label="Основная навигация">
+      {Object.entries(nav).map(([id, label]) => <a href={'/#' + id}>{label}</a>)}
+    </nav>
+    <a class="btn resume" href={profile.resume} download aria-label="Скачать резюме в PDF">
+      <Icon name="download" size={18} /><span><span>Скачать </span>резюме</span>
+    </a>
+    <details>
+      <summary aria-label="Меню"><Icon name="menu" size={25}/></summary>
+      <nav aria-label="Разделы сайта">
+        {Object.entries(nav).map(([id, label]) => <a href={'/#' + id}>{label}</a>)}
+      </nav>
+    </details>
+  </div>
+</header>
+<script>
+  const menu = document.querySelector('header details');
+  if (menu instanceof HTMLDetailsElement) {
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Element && !event.target.closest('header summary')) menu.open = false;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+    menu.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) menu.open = false;
+    });
+  }
+</script>
+<style>
+  header { border-bottom: 1px solid var(--line); position: relative; z-index: 2; }
+  .bar, .brand, nav { display: flex; align-items: center; }
+  .bar { min-height: 84px; justify-content: space-between; gap: 1rem; }
+  .brand { gap: 11px; font-size: 1.15rem; font-weight: 800; letter-spacing: -.04em; }
+  nav { gap: clamp(1.25rem, 2.4vw, 2.35rem); font-size: .96rem; font-weight: 650; }
+  nav a { padding-block: .65rem; }
+  .resume { min-height: 44px; padding: .6rem 1rem; font-size: .92rem; color: var(--blue); border-color: #aac5fa; }
+  .resume:hover { background: var(--pale); border-color: var(--blue); }
+  details { display: none; }
+  @media(max-width: 1050px) {
+    .bar { min-height: 72px; gap: .5rem; }
+    .bar > nav { display: none; }
+    .resume { margin-left: auto; }
+    details { display: block; }
+    summary { display: grid; place-items: center; cursor: pointer; width: 44px; height: 44px; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    details nav { position: absolute; inset: 100% 0 auto; padding: .7rem 6%; background: white; display: grid; gap: 0; box-shadow: 0 14px 22px #19305b15; border-bottom: 1px solid var(--line); }
+  }
+  @media(max-width: 570px) {
+    .brand { font-size: .98rem; gap: .5rem; }
+    .brand img { width: 32px; }
+    .resume { padding: .55rem .7rem; font-size: .85rem; text-transform: capitalize; gap: .35rem; }
+    .resume span span { display: none; }
+  }
+  @media(max-width: 410px) { .brand span { display: none; } }
+</style>

@@ -1,0 +1,64 @@
+---
+import Page from '../../layouts/Page.astro';
+import { projects, categories } from '../../content/projects.ru';
+import type { Project } from '../../content/model';
+import { profile } from '../../content/ru';
+import ProjectLinks from '../../components/ProjectLinks.astro';
+import Icon from '../../components/Icon.astro';
+import Gallery from '../../components/Gallery.astro';
+
+export function getStaticPaths() {
+  return projects.map(project => ({ params: { slug: project.slug }, props: { project } }));
+}
+interface Props { project: Project }
+const { project } = Astro.props;
+---
+<Page title={project.title + ' — ' + profile.name} description={project.intro}>
+  <article>
+    <div class="top">
+      <div class="column">
+        <a class="link" href="/#projects"><Icon name="left" size={18}/>Все проекты</a>
+        <p class="category">{categories[project.kind]}</p>
+        <h1>{project.title}</h1>
+        <p class="summary">{project.intro}</p>
+        <strong>{project.highlight}</strong>
+      </div>
+    </div>
+    <div class="column detail">
+      <h2>Задача</h2>
+      <p>{project.problem}</p>
+      <h2>Мой вклад</h2>
+      <b>{project.role}</b>
+      <p>{project.contribution}</p>
+      <h2>Результат</h2>
+      <p>{project.result}</p>
+      <Gallery project={project} />
+      <h2>Архитектура и реализация</h2>
+      <p>{project.architecture}</p>
+      <h2>Тестирование</h2>
+      <p>{project.testing}</p>
+      <h2>Технологии</h2>
+      <ul class="tags">{project.tech.map(item => <li>{item}</li>)}</ul>
+      {(project.repo || project.demo || project.video) && <>
+        <h2>Материалы проекта</h2>
+        <ProjectLinks project={project} />
+      </>}
+      <div class="bottom">
+        <a class="link" href="/#projects"><Icon name="left" size={18}/>Все проекты</a>
+        <a class="btn primary" href="/#contacts">Связаться со мной</a>
+      </div>
+    </div>
+  </article>
+</Page>
+<style>
+  .column { width: min(780px, 88%); margin: auto; }
+  .top { background: var(--pale); padding-block: 2.5rem 3.5rem; }
+  .category { margin: 2rem 0 .55rem; font-weight: 700; }
+  h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); overflow-wrap: anywhere; }
+  .summary { font-size: clamp(1.1rem, 2vw, 1.35rem); margin-block: 1.2rem; }
+  strong { font-size: 1.25rem; color: var(--blue); }
+  h2 { margin: 2.6rem 0 .8rem; font-size: clamp(1.5rem, 3vw, 1.9rem); }
+  b { display: block; margin-bottom: .55rem; }
+  .detail p { font-size: 1.08rem; line-height: 1.8; }
+  .bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; border-top: 1px solid var(--line); margin: 2.5rem 0 4rem; padding-top: 2rem; }
+</style>
