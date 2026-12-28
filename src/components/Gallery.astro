@@ -6,11 +6,11 @@ import Icon from './Icon.astro';
 
 interface Props { project: Project; preview?: boolean; heading?: string }
 const { project, preview = false, heading = "Интерфейс" } = Astro.props;
-const images = await gallery(project);
+const images = await gallery(project, preview);
 ---
 {images.length > 0 && <div class:list={['gallery', {preview}]}>
   {!preview && <h2>{heading}</h2>}
-  {images.slice(0, preview ? 1 : images.length).map(async ({src, alt}) => {
+  {images.map(async ({src, alt}) => {
     const full = await getImage({src, format: 'webp', quality: 96});
     return <figure>
       <a href={full.src} data-zoom aria-label={'Увеличить изображение. ' + alt}>

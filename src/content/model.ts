@@ -1,3 +1,10 @@
+export const categories = {
+  commercial: 'Коммерческий проект',
+  brief: 'Разработка по ТЗ',
+  personal: 'Личный проект',
+  practice: 'Проектная практика',
+} as const;
+
 export interface Project {
   slug: string;
   period?: string;
@@ -10,7 +17,7 @@ export interface Project {
   };
   metrics?: [string, string][];
   title: string;
-  kind: 'commercial' | 'personal' | 'test' | 'team' | 'practice';
+  kind: keyof typeof categories;
   role: string;
   intro: string;
   highlight: string;
@@ -25,5 +32,6 @@ export interface Project {
   demo?: string;
   bot?: string;
   video?: string;
-  images?: { file: string; alt: string }[];
+  images?: { file: string; alt: string; cover?: boolean }[];
+  credits?: { text: string; links: [string, string][] };
 }

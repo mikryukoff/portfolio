@@ -1,5 +1,5 @@
 // Optional. See docs/AUDIT.md for the isolated Playwright installation.
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
@@ -8,8 +8,24 @@ const { chromium } = requireQA('playwright-core');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const page = await browser.newPage({reducedMotion: 'reduce'});
 const url = process.env.PORTFOLIO_URL || 'http://127.0.0.1:4388/portfolio/';
-const output = process.env.AUDIT_DIR || 'docs/audit/';
+const output = process.env.AUDIT_DIR || '.cache/i11/audit/';
+mkdirSync(output, {recursive: true});
+const widths = [1920, 1440, 1363, 1280, 1024, 820, 768, 540, 390, 375, 360, 320];
+let maxOffset = 0;
 const errors = new Set();
+const cancelledImages = new Set();
+page.on('requestfailed', request => {
+  const reason = request.failure()?.errorText;
+  // Chromium cancels pending lazy images when the test navigates or changes srcset.
+  if (request.resourceType() === 'image' && reason === 'net::ERR_ABORTED') {
+    cancelledImages.add(request.url());
+  } else {
+    errors.add(reason + ' ' + request.url());
+  }
+});
+page.on('response', response => {
+  if (response.status() >= 400 && response.url() !== url + 'missing-route/') errors.add(response.url());
+});
 page.on('pageerror', error => errors.add(error.message));
 page.on('console', msg => {
   if (msg.type() === 'error') errors.add(msg.text());
@@ -36,13 +52,14 @@ async function checkCardRows(width) {
     }));
   });
   const columns = width <= 760 ? 1 : width <= 1100 ? 2 : 3;
-  assert.equal(cards.length, 9);
+  assert.equal(cards.length, 10);
   for (const card of cards) assert(!card.clipped, width + 'px: ' + card.name);
   for (let i = 0; i < cards.length; i += columns) {
     const row = cards.slice(i, i + columns);
     for (const selector of Object.keys(row[0].tops)) {
       const tops = row.map(card => card.tops[selector]);
       const delta = Math.max(...tops) - Math.min(...tops);
+      maxOffset = Math.max(delta, maxOffset);
       assert(delta <= 2, width + 'px: ' + row[0].name + ' row, ' + selector + ' offset ' + delta);
     }
   }
@@ -55,9 +72,17 @@ async function inspect() {
   const paths = await page.locator('article a[href^="/portfolio/projects/"]').evaluateAll(
     links => links.map(link => link.pathname.slice('/portfolio/'.length)),
   );
-  assert(paths.length === 10 && paths.length === new Set(paths).size);
-  for (const width of [1920, 1440, 1363, 1280, 1024, 820, 768, 540, 390, 360, 320]) {
-    await page.setViewportSize({ width, height: width < 600 ? 844 : 960 });
+  const order = ['docpipeai','quizfactory','ai-secretary','expim','common','travel-planner',
+    'class-fund','english-tutor','internships','lenivins','buyer-cabinet'];
+  assert.deepEqual(paths, order.map(slug => 'projects/' + slug + '/'));
+  const categories = await page.locator('.card .category').allTextContents();
+  const [commercial, brief, personal, , , practice] = categories;
+  assert.equal(new Set(categories).size, 4);
+  assert.deepEqual(categories, [commercial, brief, personal, brief, personal,
+    practice, practice, practice, practice, brief, brief]);
+  assert.equal(await page.locator('.card.featured').count(), 1);
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
     for (const path of ['', ...paths, '404.html']) {
       const response = await page.goto(url + path);
       assert.equal(response.status(), 200);
@@ -69,14 +94,31 @@ async function inspect() {
         }));
       });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, width + ' ' + path);
+      const clipped = await page.locator('main :is(h1,h2,h3,p,strong,summary,figcaption,.tags,li,a)').evaluateAll(nodes =>
+        nodes.filter(n => {
+          if (!n.clientWidth) return false;
+          const style = getComputedStyle(n);
+          return (style.overflowX !== 'visible' && n.scrollWidth > n.clientWidth + 2) ||
+            (style.overflowY !== 'visible' && n.scrollHeight > n.clientHeight + 2);
+        }).map(n => n.textContent.slice(0,50)));
+      assert.deepEqual(clipped, [], width + 'px ' + path + ' ' + clipped);
       if (!path) await checkCardRows(width);
       if (!path && width === 390) await page.locator('#projects').screenshot({...capture, path: output + 'projects-390.png'});
-      if ([390,1440].includes(width) && ['', 'projects/docpipeai/', 'projects/expim/', 'projects/common/'].includes(path)) {
+      if ([390,1440].includes(width) && path !== '404.html') {
         const name = path.split('/')[1] || 'home';
         const prefix = output + name + '-' + width;
-        if (!path) await page.screenshot({...capture, path: prefix + '.png'});
+        if (!path) {
+          await page.evaluate(() => scrollTo(0, 0));
+          await page.screenshot({...capture, path: prefix + '.png'});
+        }
         await page.screenshot({...capture, path: prefix + '-full.png', fullPage: true});
+        if (name === 'quizfactory' || name === 'buyer-cabinet') {
+          await page.locator('#interface').screenshot({...capture, path: prefix + '-gallery.png'});
+        }
         if (!path && width === 1440) {
+          for (const slug of ['quizfactory', 'buyer-cabinet']) {
+            await page.locator('.card').nth(order.indexOf(slug)).screenshot({...capture, path: output + slug + '-card.png'});
+          }
           await page.locator('article.featured').screenshot({...capture, path: output + 'docpipeai-card.png'});
           for (const id of ['about','experience','projects','education']) {
             await page.locator('#' + id).screenshot({...capture, path: output + id + (id === 'projects' ? '-section' : '') + '.png'});
@@ -87,6 +129,7 @@ async function inspect() {
       }
     }
   }
+  console.log(widths.length * (paths.length + 2), 'page sizes, max card offset', maxOffset);
   for (const width of [1440, 390]) {
     await page.setViewportSize({width, height: 900});
     await page.goto(url + 'projects/docpipeai/');
@@ -122,9 +165,16 @@ async function inspect() {
         assert.equal(links.length, paths.length);
         for (const link of links) covers.push(await link.getAttribute('href'));
       } else {
-        assert.equal(await links[0].getAttribute('href'), covers[paths.indexOf(path)], path);
-        const count = await page.locator('#interface [data-zoom]').count();
-        assert(count >= 3 && count <= 5, path);
+        const sources = await page.locator('#interface [data-zoom]').evaluateAll(items => items.map(a => a.getAttribute('href')));
+        assert(sources.includes(covers[paths.indexOf(path)]), path);
+        assert.equal(new Set(sources).size, sources.length, 'Duplicate image on ' + path);
+        assert.equal(sources.length, [5,8,3,4,3,5,5,4,3,5,6][paths.indexOf(path)], path);
+        const label = await page.locator('main .category').innerText();
+        assert.equal(label.split(' · ')[0], categories[paths.indexOf(path)]);
+        await page.locator('main summary').focus();
+        await key('Enter');
+        assert(await page.locator('main details p').isVisible());
+        await key('Enter');
       }
       for (const link of links) {
         await link.focus();
@@ -220,6 +270,12 @@ async function keyboard() {
 try {
   await inspect();
   await keyboard();
+  for (const src of cancelledImages) {
+    const response = await page.request.get(src);
+    assert.equal(response.status(), 200, src);
+    assert((await response.body()).length > 0, src);
+  }
+  console.log('Rechecked cancelled image URLs:', cancelledImages.size);
   console.log('Browser checks passed');
 } finally {
   await browser.close();

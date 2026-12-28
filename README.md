@@ -1,16 +1,14 @@
 # Денис Микрюков — портфолио
 
-Русскоязычный статический сайт на Astro, TypeScript и CSS. Главная, десять кейсов и страница 404. Резюме, иллюстрации и шрифт размещаются вместе с сайтом. Для просмотра не нужны ключи, база данных или внешние API.
+Статическое портфолио Python Backend Developer с направлением AI Engineering / AI-assisted Development. Astro, строгий TypeScript, CSS и локальный Manrope. В составе главная, 11 кейсов и 404. Для просмотра не нужны ключи или БД.
 
-[Коммерческий кейс DocPipeAI](http://localhost:4321/portfolio/projects/docpipeai/) содержит пять экранов системы и [обезличенный пример паспорта](public/docpipeai-passport-demo.pdf). Оригиналы не распространяются.
+## I11 · локальная версия от 28.12.2026
 
-## I10 · локальная версия для визуальной приёмки
+[Открыть preview](http://127.0.0.1:4388/portfolio/) · [Сетка](docs/audit/i11/projects-section.png) · [Смартфон](docs/audit/i11/home-390-full.png) · [Проверки, репозитории и ограничения](docs/AUDIT.md).
 
-Все десять карточек открывают реальные снимки. В кейсах 42 кадра интерфейсов и результатов работы, дополнительно пять страниц демонстрационного паспорта. [Проекты на десктопе](docs/audit/i10/projects-section.png) · [На смартфоне](docs/audit/i10/projects-390.png) · [Источники и недостающие материалы](docs/ASSETS_REQUIRED.md).
+Первым идёт коммерческий [DocPipeAI](http://127.0.0.1:4388/portfolio/projects/docpipeai/) с [демонстрационным паспортом](public/docpipeai-passport-demo.pdf). Далее десять обычных карточек. [QuizFactory](http://127.0.0.1:4388/portfolio/projects/quizfactory/) показывает путь от выбора темы до разбора игры. [Buyer Cabinet](http://127.0.0.1:4388/portfolio/projects/buyer-cabinet/) демонстрирует подбор товаров и учебный счёт. В галереях 56 изображений, включая пять страниц паспорта. Имена Marketplace Analytics и Sales Analytics изменены с сохранением адресов `expim` и `lenivins`.
 
-На первом экране — Python Backend Developer и AI Engineering / AI-assisted Development. Далее идут профиль, четыре периода работы и практики, десять проектов, навыки, образование с четырьмя сертификатами и контакты. Добавлены Common, два отдельных скринкаста и демо LENIVINS.AI. [Снимки до и после](docs/audit/README.md) · [Проверка по 12 пунктам](docs/AUDIT.md).
-
-[Резюме](public/resume.pdf) совпадает с переданным владельцем CV_Mikryukov_Denis_Python_Backend_Developer.pdf. В тексте PDF сохранились адреса Class Fund и полного руководства DocPipeAI. До решения владельца по этим ссылкам, данным в скринкасте Class Fund и визуальной приёмки не отправлять I10 в main.
+[Публичное резюме](public/resume.pdf) сохранено без изменений. В нём осталось имя EXPIM Analytics. Перед выпуском нужна визуальная приёмка владельца и проверка допустимости данных в стороннем видео Class Fund. В I11 публикация не выполнялась.
 
 ## Локальный запуск
 
@@ -25,7 +23,7 @@ npm run dev
 
 ```sh
 npm test
-npm run preview
+npm run preview -- --host 127.0.0.1 --port 4388
 ```
 
 Первая команда выполняет astro check, ESLint, production-сборку и проверку содержимого dist. Вторая отдаёт готовый сайт локально. Для отдельной сборки используйте npm run build. Публиковать нужно только dist.
@@ -35,7 +33,7 @@ npm run preview
 - [Требования, источники и вопросы](SPECIFICATION.md) и [этапы](IMPLEMENTATION_PLAN.md)
 - [Изменение контента и добавление проекта](docs/CONTENT.md)
 - [Материалы и лучшие кадры](docs/ASSETS_REQUIRED.md)
-- [Проверки и аудит](docs/AUDIT.md), [главный экран](docs/audit/home-1440.png), [мобильный экран](docs/audit/home-390.png)
+- [Проверки и аудит](docs/AUDIT.md), [главный экран](docs/audit/i11/home-1440.png), [мобильный экран](docs/audit/i11/home-390.png)
 - [Подготовка GitHub Pages](docs/PUBLISH.md)
 
 [Сайт](https://mikryukoff.github.io/portfolio/) · [Репозиторий](https://github.com/mikryukoff/portfolio) · [Actions](https://github.com/mikryukoff/portfolio/actions/workflows/pages.yml). Публикация из main требует PAGES_ENABLED=true. Не загружайте другие версии резюме и исходные документы заказчика.
